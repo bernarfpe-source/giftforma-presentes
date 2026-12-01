@@ -119,7 +119,7 @@ window.renderAt=(t)=>{
   // canetas caem nos furos, com um pequeno quique
   for(const p of pens){const k=(t-p.t0)/0.55;p.g.visible=t>=p.t0;let off=(1-eo(k))*0.14;
     if(k>1&&k<1.5)off=-Math.sin((k-1)/0.5*Math.PI)*0.004; p.g.position.copy(p.home).add(p.dir.clone().multiplyScalar(off));}
-  const [az,el,d,ty]=camAt(t);const A=az*Math.PI/180,Ee=el*Math.PI/180;
+  const [az,el,d,ty]=window.camOverride||camAt(t);const A=az*Math.PI/180,Ee=el*Math.PI/180;
   cam.position.set(Math.cos(A)*Math.cos(Ee)*d, Math.sin(Ee)*d+ty, -Math.sin(A)*Math.cos(Ee)*d);cam.lookAt(0,ty,0);
   // legendas
   const c=CAPS.find(c=>t>=c[0]&&t<c[1]);let o=0;if(c){o=Math.min(1,(t-c[0])/0.4,(c[1]-t)/0.4);capEl.textContent=c[2];subEl.textContent=c[3];}
