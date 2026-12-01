@@ -109,3 +109,16 @@ REVISAO 01/12/2026 (noite): base do celular firme
 - Base verde de 132 mm (a parede apoia nela). Conjunto: 132 x 135 x 110 mm.
 - Impressao do encosto em pe: a prateleira faz uma ponte de ~17 mm (imprime sem suporte na maioria das
   impressoras; se ceder, ativar suporte so nessa regiao).
+
+REVISAO 01/12/2026 (bola de 14 cm, copia do modelo de referencia)  <- VERSAO ATUAL
+- Bola de 140 mm sobre base de 150 mm; conjunto 151 x 150 x 126 mm.
+- Rebaixo verde de ~9 cm na frente (o celular fica DENTRO, apoiado na placa verde inclinada 20 graus).
+- encosto: placa verde de 3 mm; abaixo do piso da bandeja vira 2 pernas que passam pelo piso e entram
+  nos 2 encaixes da base (escondidas atras da frente branca da bandeja).
+- suporte: bandeja branca em U com frente reta ate a base (como no mockup), pontas levantadas,
+  emblema de bola na frente; 2 pinos embaixo nos encaixes da base. apoios_celular: 2 blocos verdes.
+- Logo Rio Novo 66 mm; escudo FMF 35 mm, um pouco mais baixo (nao bate na boca da bola).
+- Costuras param 1,5 mm antes da borda do rebaixo (parede minima >= 0,8 mm).
+- Checagem: nenhuma peca invade outra; as 17 pecas passam na checagem de impressao FDM (so avisos).
+- Montagem: base > bola (2 metades + logos + gomos) > bandeja > placa verde (pernas pelo piso ate a base)
+  > blocos verdes > emblema > aro.
