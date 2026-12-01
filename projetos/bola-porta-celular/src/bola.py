@@ -1135,9 +1135,10 @@ def suporte():
     y_cel = y_bloco + CELULAR_ESP
     w = BANDEJA_W
     piso = caixa(-w, w, y_frente - 15, y_tras, BASE_H, PISO_Z)
-    # pontas levantadas nas laterais (o "U"), da frente ate o celular
+    # pontas levantadas nas laterais (o "U"): macicas da frente ate encostar na bola (sem fresta);
+    # terminam embaixo da parte mais funda da bola
     pontas = [caixa(s * w - (PONTA_W if s > 0 else 0), s * w + (PONTA_W if s < 0 else 0),
-                    y_frente - 15, y_cel + 2.0, BASE_H, PISO_Z + PONTA_H) for s in (-1, 1)]
+                    y_frente - 15, y_cel + 45.0, BASE_H, PISO_Z + PONTA_H) for s in (-1, 1)]
     fascia = caixa(-w, w, y_frente - 15, y_bfrente, PISO_Z - 1.0, PISO_Z + FASCIA_H)
     s = piso + pontas[0] + pontas[1] + fascia
     s = s & _frente_curva(y_frente)                     # frente em pe ate a base, levemente curva
