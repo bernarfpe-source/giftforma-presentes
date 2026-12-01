@@ -51,17 +51,7 @@ def bola_montagem_animada():
     meio = (0.0, 0.0, 35.0)        # bola fechada, antes de descer na base
     anim = animation(montagem, "montagem", duration=DURACAO)
 
-    # 1) logos entram na metade de cima (que espera no alto)
     sup = _soma(alto_bola, meio)
-    for i, nome in enumerate(["logo_rio_novo_azul", "logo_rio_novo_verde",
-                              "logo_rio_novo_faixa_verde", "logo_rio_novo_faixa_amarela"]):
-        fora = _soma(sup, _lado(104.0, 95.0, 15.0))
-        t = 0.8 + 0.35 * i
-        entra(anim, nome, [(t, fora), (t + 1.2, sup), (3.6, sup), (5.0, meio), (6.4, ZERO)])
-    for j, nome in enumerate(["logo_fmf_verde", "logo_fmf_azul", "logo_fmf_branco", "logo_fmf_amarelo"]):
-        t = 1.2 + 0.3 * j
-        entra(anim, nome, [(t, _soma(sup, _lado(-92.0, 95.0, 15.0))), (t + 1.2, sup), (3.6, sup),
-                           (5.0, meio), (6.4, ZERO)])
     # 2) a metade de cima fecha a bola e a bola desce na base
     for peca in ("corpo_superior", "gomos_superior"):
         entra(anim, peca, [(3.6, sup), (5.0, meio), (6.4, ZERO)])
@@ -71,10 +61,14 @@ def bola_montagem_animada():
     entra(anim, "suporte", [(6.6, (0.0, -90.0, 0.0)), (7.8, ZERO)])
     entra(anim, "apoios_celular", [(7.8, (0.0, 0.0, 40.0)), (8.6, ZERO)])
     entra(anim, "encosto", [(8.6, tuple(100.0 * v for v in subida_fenda)), (9.6, ZERO)])
-    # 4) emblema na bandeja e aro travando o encosto
-    entra(anim, "emblema_bola", [(9.8, (0.0, -60.0, 0.0)), (10.6, ZERO)])
-    entra(anim, "aro", [(10.8, (0.0, 0.0, 60.0)), (12.0, ZERO)])
-    for peca, t in [("suporte", 6.5), ("apoios_celular", 7.8), ("encosto", 8.6), ("emblema_bola", 9.7), ("aro", 10.7)]:
+    # 4) logos Rio Novo e FMF encaixam na frente da bandeja; aro trava o encosto
+    logos = [("logo_rio_novo_azul", 9.6), ("logo_rio_novo_verde", 9.9), ("logo_fmf_verde", 10.2),
+             ("logo_fmf_azul", 10.4), ("logo_fmf_amarelo", 10.6)]
+    for nome, t in logos:
+        entra(anim, nome, [(t, (0.0, -45.0, 0.0)), (t + 0.6, ZERO)])
+    entra(anim, "aro", [(11.3, (0.0, 0.0, 60.0)), (12.3, ZERO)])
+    for peca, t in [("suporte", 6.5), ("apoios_celular", 7.8), ("encosto", 8.6), ("aro", 11.2)] + \
+            [(n, t - 0.1) for n, t in logos]:
         aparece(anim, peca, t)
     return montagem
 

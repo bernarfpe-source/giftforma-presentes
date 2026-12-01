@@ -12,7 +12,6 @@
   suporte, base    - como ficam na mesa
   aro              - de cabeca para baixo
   logos            - plaquinha de tras no prato, colunas para cima
-  emblema_bola     - fundo no prato; imprimir em branco e trocar para preto na 1a camada acima de 2,0 mm
 
 Rodar:  cad run src/impressao.py
 Check:  cad model dfm "$ID" --process printing --technology fdm --material pla
@@ -84,62 +83,40 @@ def imprimir_base():
     return peca(no_prato(bola.base().shape), "base", bola.CORES["base"])
 
 
-def _logo(i, cor, nome):
-    return peca(no_prato(bola.geometria_logo(i)[0][cor]), nome, bola.LOGOS[i]["cores"][cor])
+def _logo(nome, cor):
+    return peca(no_prato(bola.logo_peca_local(nome, cor)), f"logo_{nome}_{cor}",
+                bola.LOGOS[bola.LOGOS_BANDEJA[nome]["i"]]["cores"][cor])
 
 
 @model
 def imprimir_logo_rio_novo_azul():
-    return _logo(0, "azul", "logo_rio_novo_azul")
+    return _logo("rio_novo", "azul")
 
 
 @model
 def imprimir_logo_rio_novo_verde():
-    return _logo(0, "verde", "logo_rio_novo_verde")
-
-
-@model
-def imprimir_logo_rio_novo_faixa_verde():
-    return _logo(0, "faixa_verde", "logo_rio_novo_faixa_verde")
-
-
-@model
-def imprimir_logo_rio_novo_faixa_amarela():
-    return _logo(0, "faixa_amarela", "logo_rio_novo_faixa_amarela")
+    return _logo("rio_novo", "verde")
 
 
 @model
 def imprimir_logo_fmf_verde():
-    return _logo(1, "verde", "logo_fmf_verde")
+    return _logo("fmf", "verde")
 
 
 @model
 def imprimir_logo_fmf_azul():
-    return _logo(1, "azul", "logo_fmf_azul")
-
-
-@model
-def imprimir_logo_fmf_branco():
-    return _logo(1, "branco", "logo_fmf_branco")
+    return _logo("fmf", "azul")
 
 
 @model
 def imprimir_logo_fmf_amarelo():
-    return _logo(1, "amarelo", "logo_fmf_amarelo")
-
-
-@model
-def imprimir_emblema_bola():
-    disco, pent = bola.emblema_local()
-    return peca(no_prato(disco + pent), "emblema_bola", "#F4F4F2")
+    return _logo("fmf", "amarelo")
 
 
 TODAS = [imprimir_corpo_inferior, imprimir_corpo_superior, imprimir_gomos_pretos, imprimir_encosto,
-         imprimir_suporte, imprimir_apoios_celular,
-         imprimir_aro, imprimir_base, imprimir_logo_rio_novo_azul, imprimir_logo_rio_novo_verde,
-         imprimir_logo_rio_novo_faixa_verde, imprimir_logo_rio_novo_faixa_amarela,
-         imprimir_logo_fmf_verde, imprimir_logo_fmf_azul, imprimir_logo_fmf_branco,
-         imprimir_logo_fmf_amarelo, imprimir_emblema_bola]
+         imprimir_suporte, imprimir_apoios_celular, imprimir_aro, imprimir_base,
+         imprimir_logo_rio_novo_azul, imprimir_logo_rio_novo_verde,
+         imprimir_logo_fmf_verde, imprimir_logo_fmf_azul, imprimir_logo_fmf_amarelo]
 
 if __name__ == "__main__":
     for m in TODAS:

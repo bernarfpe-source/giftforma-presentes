@@ -122,3 +122,15 @@ REVISAO 01/12/2026 (bola de 14 cm, copia do modelo de referencia)  <- VERSAO ATU
 - Checagem: nenhuma peca invade outra; as 17 pecas passam na checagem de impressao FDM (so avisos).
 - Montagem: base > bola (2 metades + logos + gomos) > bandeja > placa verde (pernas pelo piso ate a base)
   > blocos verdes > emblema > aro.
+
+REVISAO 01/12/2026 (logos na bandeja, gomos pela bola toda)  <- VERSAO ATUAL
+- Logos Rio Novo (54 mm) e escudo FMF (24 mm de altura) na FRENTE DA BANDEJA, como insertos de encaixe
+  sob pressao (sem cola): cada peca entra no seu rebaixo de 1,6 mm. A bola nao tem mais logos.
+  * Rio Novo: logo_rio_novo_azul (o rio) e logo_rio_novo_verde (7 letras soltas, cada uma no seu rebaixo).
+  * FMF: logo_fmf_verde e logo_fmf_azul (metades) + logo_fmf_amarelo (estrela). As letras F-M-F sao a
+    propria bandeja branca, em pe dentro do rebaixo (sem peca branca). Letras simplificadas: no tamanho de
+    24 mm os tracos finos do escudo original nao imprimem.
+- Frente da bandeja reta, 8 mm mais alta que o piso; blocos verdes de 14 mm (aparecem acima da frente).
+- Sem o emblema de bola na bandeja (o lugar e dos logos).
+- Gomos pretos: padrao da bola girado para caber o maximo de gomos (6 placas, espacados pela bola toda).
+- Checagem: nenhuma peca invade outra; as 13 pecas passam na checagem de impressao FDM (so avisos).

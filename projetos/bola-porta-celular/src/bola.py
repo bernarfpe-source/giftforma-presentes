@@ -68,7 +68,7 @@ PISO_Z = 26.0                      # piso da bandeja, onde o celular apoia
 BANDEJA_SOBRA = 3.0                # a frente da bandeja fica so 4 mm para fora da curva da bola
 BANDEJA_W = 50.0                   # meia largura da bandeja
 PONTA_W, PONTA_H = 6.0, 12.0       # pontas levantadas da bandeja (largura, altura acima do piso)
-BLOCO_X0, BLOCO_P, BLOCO_H = 14.0, 6.0, 10.0   # blocos verdes: de x = 14 ate a ponta, 7 de fundo, 10 de altura
+BLOCO_X0, BLOCO_P, BLOCO_H = 14.0, 6.0, 14.0   # blocos verdes: de x = 14 ate a ponta, 6 de fundo, 14 de altura (aparecem acima da frente)
 FRENTE_ESP = 3.0                   # parede da frente da bandeja
 EMBLEMA_R, EMBLEMA_ESP = 7.0, 2.0
 EMBLEMA_PINO, EMBLEMA_PINO_H = 1.6, 2.0      # pino atras do emblema (encaixe)
@@ -96,6 +96,13 @@ LOGOS = [
          cores={"verde": "#218218", "azul": "#24216D", "branco": "#F4F4F2", "amarelo": "#F8BC00"},
          insertos=("branco", "amarelo")),
 ]
+
+LOGOS_NA_BOLA = ()   # os logos foram para a frente da bandeja; a bola fica so com gomos e costuras
+
+# logos na frente da bandeja: largura (mm) e centro (x, z)
+LOGOS_BANDEJA = {"rio_novo": dict(i=0, largura=54.0, x=-17.0),
+                 "fmf": dict(i=1, altura=24.0, x=29.5)}
+FASCIA_H = 8.0       # a frente da bandeja sobe 8 mm acima do piso (cabe o logo; fica abaixo dos blocos verdes)
 
 CORES = {"corpo_inferior": "#F4F4F2", "corpo_superior": "#F4F4F2", "encosto": "#2E8B3C",
          "apoios_celular": "#2E8B3C",
@@ -230,7 +237,7 @@ def direcoes_pentagonos():
         for s2 in (-1, 1):
             vs += [bd.Vector(0, s1, s2 * phi), bd.Vector(s1, s2 * phi, 0), bd.Vector(s2 * phi, 0, s1)]
     # giro do padrao escolhido para deixar o maximo de gomos a vista, longe dos logos, do canal e da emenda
-    m = ((-0.20944, -0.01161, 0.977753), (0.229388, -0.972609, 0.037588), (0.950534, 0.232157, 0.206367))
+    m = ((0.620422, -0.187558, 0.761511), (-0.610336, -0.725233, 0.318633), (0.492511, -0.662464, -0.564424))
     return [bd.Vector(*(r[0] * v.X + r[1] * v.Y + r[2] * v.Z for r in m)).normalized() for v in vs]
 
 
@@ -349,8 +356,8 @@ def costuras():
     for a, b in arestas:
         f = bd.Face(bd.Wire.make_polygon([C, C + a * (R * 1.3), C + b * (R * 1.3)], close=True))
         cunhas.append(bd.extrude(f, COSTURA_L / 2, both=True))
-    evitar = _une([no_lugar(i, geometria_logo(i)[3]) for i in range(len(LOGOS))])
-    evitar = evitar + canal(FOLGA + 1.5)              # sulco nao encosta na borda do rebaixo (parede fina)
+    evitar = _une([canal(FOLGA + 1.5)] + [no_lugar(i, geometria_logo(i)[3]) for i in LOGOS_NA_BOLA])
+    # (o sulco nao encosta na borda do rebaixo: parede fina)
     sulcos = []
     for c in cunhas:                                  # cada sulco recortado sozinho (uniao gigante falha)
         x = c & casca
@@ -362,6 +369,20 @@ def costuras():
     # na emenda das metades o encaixe por dentro deixaria a parede fina: ali a costura e a propria emenda
     faixa = cilindro(R + 2, Z_CORTE - RESSALTO_H - 1.5, Z_CORTE + 1.0)
     return bd.Compound([y for x in sulcos.solids() for y in [x - faixa] if y is not None and y.volume > 0.01])
+
+
+def grava_costuras(corpo):
+    """Tira os sulcos do corpo; se a booleana em bloco falhar, um a um (pulando o sulco que quebra)."""
+    tudo = corpo - costuras()
+    if tudo.is_valid and len(tudo.solids()) == len(corpo.solids()):
+        return tudo
+    for sulco in costuras().solids():
+        novo = corpo - sulco
+        if novo.is_valid and len(novo.solids()) == len(corpo.solids()):
+            corpo = novo
+        else:
+            print("costura pulada em", [round(c, 1) for c in sulco.center()])
+    return corpo
 
 
 # ------------------------------------------------------------------ LOGO (vetoriza o PNG por cor)
@@ -719,56 +740,125 @@ def no_lugar(i, shape_local):
     return plano_lateral(lg["azimute"], lg["dz"]).location * shape_local
 
 
-def logo_peca(i, cor):
-    lg = LOGOS[i]
-    s = no_lugar(i, geometria_logo(i)[0][cor])
-    s.label = f"logo_{lg['nome']}_{cor}" if cor != "escudo" else f"logo_{lg['nome']}"
-    s.color = lg["cores"][cor]
+def abre_face(f, mm, px_mm=40.0):
+    """Abertura morfologica de uma face (tira o que for mais fino que 2*mm), feita em pixels."""
+    import cv2
+    import numpy as np
+
+    bb = f.bounding_box()
+    cx, cy = bb.center().X, bb.center().Y
+    larg, alt = int((bb.size.X + 4) * px_mm), int((bb.size.Y + 4) * px_mm)
+
+    def pts(w):
+        ps = []
+        for e in w.edges():
+            n = max(2, int(e.length * px_mm / 2))
+            ps += [((p.X - cx) * px_mm + larg / 2, alt / 2 - (p.Y - cy) * px_mm) for p in e.positions(np.linspace(0, 1, n))]
+        return np.array(ps, np.int32)
+
+    m = np.zeros((alt, larg), np.uint8)
+    cv2.fillPoly(m, [pts(f.outer_wire())], 255)
+    for w in f.inner_wires():
+        cv2.fillPoly(m, [pts(w)], 0)
+    m = _morf(m, "abre", mm, px_mm)
+    return [bd.Pos(cx, cy) * x for x in faces_da_mascara(m, 1.0 / px_mm, larg, alt)]
+
+
+@memo
+def logo_bandeja_local(nome):
+    """Logo como insertos de fundo reto na frente da bandeja (encaixe sob pressao, sem cola).
+    Plano local: x para a direita, y para cima, z para fora; a frente da bandeja em z = 0.
+    Devolve ({cor: faces das pecas}, faces do rebaixo da bandeja)."""
+    cfg = LOGOS_BANDEJA[nome]
+    lg = LOGOS[cfg["i"]]
+    if nome == "rio_novo":
+        cam = desenho_do_logo(lg["arquivo"], cfg["largura"])
+        # o furo ja tem LOGO_FOLGA; as pecas crescem um pouco para entrar sob pressao
+        rebaixo = cam["furo"]
+        dentro = _une([bd.offset(f, -0.02) for f in rebaixo])     # nunca passa do rebaixo
+        pecas = {c: [x for f in fs for x in (bd.offset(f, LOGO_FOLGA - INSERTO_FOLGA) & dentro).faces()]
+                 for c, fs in cam["formas"].items()}
+        pecas["azul"] = [y for f in pecas["azul"] for y in abre_face(f, 0.45)]   # ponta fina do rio
+    else:
+        # escudo: metades verde e azul + estrela amarela; as letras sao a propria bandeja (branca), em pe
+        d0 = desenho_svg(lg["svg"], 35.0)
+        alt0 = bd.Compound(d0["inteiras"]).bounding_box().size.Y
+        d = desenho_svg(lg["svg"], 35.0 * cfg["altura"] / alt0)
+        fl = INSERTO_FOLGA
+        estrela = d["amarelo"]
+        escudo_todo = _une(d["inteiras"])
+        # letras um pouco menores (88%, em volta do centro do escudo) para ficarem longe da borda;
+        # tracos engrossados 0,2 mm por lado (>= 0,8 mm)
+        cc = escudo_todo.bounding_box().center()
+        letras = [bd.offset(bd.Pos(cc.X, cc.Y) * bd.scale(bd.Pos(-cc.X, -cc.Y) * l, by=0.88), 0.2)
+                  for l in d["branco"]]
+        rebaixo = (bd.offset(escudo_todo.faces()[0] if len(escudo_todo.faces()) == 1 else escudo_todo, fl)
+                   - (_une([bd.offset(l, -fl) for l in letras]) - _une([bd.offset(e, fl) for e in estrela]))).faces()
+        tira = _une([bd.offset(l, fl) for l in letras] + [bd.offset(e, fl) for e in estrela])
+        def abre(f):        # tira as partes mais finas que 0,9 mm (nao imprimem); ali aparece o branco
+            return abre_face(f, 0.62)
+        pecas = {"verde": [y for x in (d["verde"] - tira).faces() for y in abre(x)],
+                 "azul": [y for x in (d["azul"] - tira).faces() for y in abre(x)],
+                 "amarelo": list(estrela)}
+    # centra o desenho no x pedido e na altura da frente da bandeja
+    todas = [f for fs in pecas.values() for f in fs]
+    bb = bd.Compound(todas).bounding_box()
+    z_meio = (BASE_H + PISO_Z + FASCIA_H) / 2
+    mv = bd.Pos(cfg["x"] - bb.center().X, z_meio - bb.center().Y)
+    return {c: [mv * f for f in fs] for c, fs in pecas.items()}, [mv * f for f in rebaixo]
+
+
+def plano_frente_bandeja():
+    return bd.Plane(origin=(0, medidas_suporte()[2], 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+
+
+def logo_peca_local(nome, cor):
+    pecas, _ = logo_bandeja_local(nome)
+    return _une([_ext(f, -INSERTO, 0.0) for f in pecas[cor]])
+
+
+def rebaixo_logos_bandeja():
+    rs = []
+    for nome in LOGOS_BANDEJA:
+        rs += [_ext(f, -INSERTO, 3.0) for f in logo_bandeja_local(nome)[1]]
+    return plano_frente_bandeja().location * _une(rs)
+
+
+def logo_peca(nome, cor):
+    s = plano_frente_bandeja().location * logo_peca_local(nome, cor)
+    s.label = f"logo_{nome}_{cor}"
+    s.color = LOGOS[LOGOS_BANDEJA[nome]["i"]]["cores"][cor]
     return s
 
 
 @model
 def logo_rio_novo_azul():
-    return logo_peca(0, "azul")
+    """Rio Novo na frente da bandeja: o rio (azul)."""
+    return logo_peca("rio_novo", "azul")
 
 
 @model
 def logo_rio_novo_verde():
-    return logo_peca(0, "verde")
-
-
-@model
-def logo_rio_novo_faixa_verde():
-    return logo_peca(0, "faixa_verde")
-
-
-@model
-def logo_rio_novo_faixa_amarela():
-    return logo_peca(0, "faixa_amarela")
+    """Rio Novo na frente da bandeja: as letras (verde), cada uma no seu rebaixo."""
+    return logo_peca("rio_novo", "verde")
 
 
 @model
 def logo_fmf_verde():
-    """Escudo FMF: metade verde."""
-    return logo_peca(1, "verde")
+    """Escudo FMF na frente da bandeja: metade verde."""
+    return logo_peca("fmf", "verde")
 
 
 @model
 def logo_fmf_azul():
-    """Escudo FMF: metade azul."""
-    return logo_peca(1, "azul")
-
-
-@model
-def logo_fmf_branco():
-    """Escudo FMF: letras brancas (insertos)."""
-    return logo_peca(1, "branco")
+    """Escudo FMF na frente da bandeja: metade azul."""
+    return logo_peca("fmf", "azul")
 
 
 @model
 def logo_fmf_amarelo():
-    """Escudo FMF: estrela (inserto)."""
-    return logo_peca(1, "amarelo")
+    """Escudo FMF na frente da bandeja: estrela."""
+    return logo_peca("fmf", "amarelo")
 
 
 # ------------------------------------------------------------------ ENCOSTO (placa verde)
@@ -855,7 +945,7 @@ def ressalto(folga=0.0):
 def _evitar_gomos():
     """Onde nao vai gomo: em volta dos logos e na emenda das metades (o encaixe por dentro deixaria
     a parede fina demais atras do gomo)."""
-    evitar = [no_lugar(i, geometria_logo(i)[3]) for i in range(len(LOGOS))]
+    evitar = [no_lugar(i, geometria_logo(i)[3]) for i in LOGOS_NA_BOLA]
     evitar.append(cilindro(R + 2, Z_CORTE - RESSALTO_H - 1.5, Z_CORTE + 1.5))
     evitar.append(cilindro(R + 2, Z_TOPO - 10.0, Z_TOPO + 5.0))   # na boca o gomo viraria lasca
     return evitar
@@ -865,8 +955,8 @@ def _evitar_gomos():
 def corpo_inteiro():
     """A bola inteira, com canal, cavidade, logos, gomos e fenda (antes de dividir)."""
     bola = abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(FOLGA)
-    bola = bola - cavidade() - costuras()      # costuras primeiro: depois dos reforcos o corte falha
-    for i in range(len(LOGOS)):
+    bola = grava_costuras(bola - cavidade())   # costuras primeiro: depois dos reforcos o corte falha
+    for i in LOGOS_NA_BOLA:
         bola = bola + acima(no_lugar(i, geometria_logo(i)[2]) & esfera(R - COSTURA_P - 0.4), Z_CORTE) - canal(FOLGA)
     bola = bola + cilindro(PE_R, BASE_H - PE_H, BASE_H + 0.5) - oco_do_pe()
     gomos = gomos_escolhidos()
@@ -883,7 +973,7 @@ def corpo_inteiro():
                     bola = nova
             except ValueError:
                 print("pino do gomo nao fundiu:", [round(x, 2) for x in v])
-    for i in range(len(LOGOS)):
+    for i in LOGOS_NA_BOLA:
         bola = bola - no_lugar(i, geometria_logo(i)[1])
     return bola - forma_encosto(FOLGA)
 
@@ -980,9 +1070,8 @@ def medidas_suporte():
 
 
 def _frente_curva(y_frente, folga=0.0):
-    """Frente da bandeja levemente curva (convexa), vista de cima."""
-    ra = 110.0
-    return bd.Pos(0, y_frente - folga + ra, -50) * bd.Cylinder(ra + folga, 300, align=CIMA)
+    """Frente da bandeja: reta (plana), para os logos de encaixe."""
+    return caixa(-300, 300, y_frente - folga, y_frente + 600, -50, 250)
 
 
 def bloco_verde(sx, folga=0.0):
@@ -1013,7 +1102,8 @@ def suporte():
     # pontas levantadas nas laterais (o "U"), da frente ate o celular
     pontas = [caixa(s * w - (PONTA_W if s > 0 else 0), s * w + (PONTA_W if s < 0 else 0),
                     y_frente - 15, y_cel + 2.0, BASE_H, PISO_Z + PONTA_H) for s in (-1, 1)]
-    s = piso + pontas[0] + pontas[1]
+    fascia = caixa(-w, w, y_frente - 15, y_bfrente, PISO_Z - 1.0, PISO_Z + FASCIA_H)
+    s = piso + pontas[0] + pontas[1] + fascia
     s = s & _frente_curva(y_frente)                     # frente em pe ate a base, levemente curva
     topo = [e for e in s.edges() if e.center().Z > PISO_Z + PONTA_H - 0.1]
     try:
@@ -1022,8 +1112,7 @@ def suporte():
         pass
     s = s + pinos_bandeja()
     s = s - envoltoria_bola(FOLGA) - forma_encosto(FOLGA) - bloco_verde(1, FOLGA) - bloco_verde(-1, FOLGA)
-    s = s - emblema_plano().location * bd.Cylinder(EMBLEMA_R + FOLGA, 2 * EMBLEMA_ESP)
-    s = s - emblema_plano().location * bd.Cylinder(EMBLEMA_PINO + FOLGA, 2 * EMBLEMA_ESP + 2 * EMBLEMA_PINO_H)
+    s = s - rebaixo_logos_bandeja()                   # logos Rio Novo e FMF de encaixe na frente
     s = _maior(s)
     s.label = "suporte"
     return s
@@ -1101,10 +1190,8 @@ PECAS = [("corpo_inferior", corpo_inferior), ("corpo_superior", corpo_superior),
          ("gomos_inferior", gomos_inferior), ("gomos_superior", gomos_superior), ("encosto", encosto),
          ("suporte", suporte), ("apoios_celular", apoios_celular), ("aro", aro), ("base", base),
          ("logo_rio_novo_azul", logo_rio_novo_azul), ("logo_rio_novo_verde", logo_rio_novo_verde),
-         ("logo_rio_novo_faixa_verde", logo_rio_novo_faixa_verde),
-         ("logo_rio_novo_faixa_amarela", logo_rio_novo_faixa_amarela),
          ("logo_fmf_verde", logo_fmf_verde), ("logo_fmf_azul", logo_fmf_azul),
-         ("logo_fmf_branco", logo_fmf_branco), ("logo_fmf_amarelo", logo_fmf_amarelo)]
+         ("logo_fmf_amarelo", logo_fmf_amarelo)]
 
 
 # ------------------------------------------------------------------ MONTAGEM
@@ -1122,12 +1209,6 @@ def bola_5_pecas():
         s.material = pla            # o material antes da cor: atribuir o material troca a cor
         s.color = CORES.get(nome, cor)
         partes.append(s)
-    em = emblema_bola().shape
-    for filho in em.children:
-        cor = filho.color
-        filho.material = pla
-        filho.color = cor
-    partes.append(em)
     montagem = bd.Compound(children=partes)
     montagem.label = "bola_5_pecas"
     bb = montagem.bounding_box()
