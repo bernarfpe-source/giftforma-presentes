@@ -147,3 +147,8 @@ REVISAO 01/12/2026: organizador de canetas
 - organizador: tampa verde em "D" (2,5 mm) com 8 furos (6 de caneta de 11 mm e 2 de marca-texto de 14 mm),
   apoiada em cima do aro, com saia de 5,5 mm por dentro que trava a posicao. Sai para limpar.
   Imprimir de cabeca para baixo (tampa no prato). ~8 g. Altura total: 125,7 mm.
+
+REVISAO 01/12/2026: bandeja encaixada na base
+- Cantos da frente da bandeja arredondados (raio 8 mm): a bandeja fica toda dentro da base redonda, sem ponta.
+- Sapata de 1,5 mm embaixo da bandeja que entra num rebaixo com o mesmo desenho na base (encaixe alinhado),
+  alem dos 2 pinos.

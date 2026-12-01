@@ -1095,7 +1095,7 @@ def pinos_bandeja(folga=0.0):
     y_bloco, _, y_frente = medidas_suporte()
     y = (y_frente + y_bloco) / 2 + 4.0
     return _une([caixa(sx * 28.0 - 5.0 - folga, sx * 28.0 + 5.0 + folga, y - 2.5 - folga, y + 2.5 + folga,
-                       BASE_H - 3.0 - folga, BASE_H + 0.5) for sx in (-1, 1)])
+                       BASE_H - SAPATA_H - 2.0 - folga, BASE_H + 0.5) for sx in (-1, 1)])
 
 
 def medidas_suporte():
@@ -1143,17 +1143,45 @@ def suporte():
     fascia = caixa(-w, w, y_frente - 15, y_bfrente, PISO_Z - 1.0, PISO_Z + FASCIA_H)
     s = piso + pontas[0] + pontas[1] + fascia
     s = s & _frente_curva(y_frente)                     # frente em pe ate a base, levemente curva
+    # cantos da frente arredondados (r 8): a bandeja fica toda dentro da base redonda, sem ponta
+    cantos = [e for e in s.edges().filter_by(bd.Axis.Z)
+              if e.center().Y < y_frente + 0.5 and abs(e.center().X) > w - 0.5]
+    s = bd.fillet(cantos, BANDEJA_CANTO)
     topo = [e for e in s.edges() if e.center().Z > PISO_Z + PONTA_H - 0.1]
     try:
         s = bd.fillet(topo, 2.5)                        # pontas arredondadas em cima
     except Exception:
         pass
-    s = s + pinos_bandeja()
+    s = s + sapata_bandeja() + pinos_bandeja()      # sapata que encaixa no rebaixo da base + 2 pinos
     s = s - envoltoria_bola(FOLGA) - forma_encosto(FOLGA) - bloco_verde(1, FOLGA) - bloco_verde(-1, FOLGA)
     s = s - rebaixo_logos_bandeja()                   # logos Rio Novo e FMF de encaixe na frente
     s = _maior(s)
     s.label = "suporte"
     return s
+
+
+BANDEJA_CANTO = 8.0      # raio dos cantos da frente da bandeja
+SAPATA_H = 1.5           # a bandeja entra 1,5 mm num rebaixo da base (encaixe, fica alinhada)
+
+
+@memo
+def pegada_bandeja():
+    """Faces do fundo da bandeja (no plano z = 0), sem a sapata: o desenho do rebaixo da base."""
+    y_bloco, y_bfrente, y_frente = medidas_suporte()
+    y_cel = y_bloco + CELULAR_ESP
+    w = BANDEJA_W
+    f = bd.Pos(0, (y_frente + y_cel + 45.0) / 2) * bd.Rectangle(2 * w, y_cel + 45.0 - y_frente)
+    f = f.faces()[0]
+    frente = [v for v in f.vertices() if v.Y < y_frente + 0.5]
+    f = bd.fillet(frente, BANDEJA_CANTO)
+    # tira o que fica embaixo da bola (o pe da bola e o rebaixo dela)
+    f = f - bd.Circle(PE_R + 2.0)
+    return f.faces()
+
+
+def sapata_bandeja(folga=0.0):
+    faces = [bd.offset(x, folga) if folga else x for x in pegada_bandeja()]
+    return _une([_ext(x, BASE_H - SAPATA_H - folga, BASE_H + (1.0 if folga else 0.01)) for x in faces])
 
 
 @model
@@ -1267,7 +1295,7 @@ def base():
     b = cilindro(BASE_R, 0, BASE_H, y=base_centro_y())
     b = bd.fillet(b.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Z)[-1], 3.0)
     b = b - cilindro(PE_R + FOLGA, BASE_H - PE_H - FOLGA, BASE_H + 1)
-    b = _maior(b - forma_encosto(FOLGA) - pinos_bandeja(FOLGA))
+    b = _maior(b - forma_encosto(FOLGA) - pinos_bandeja(FOLGA) - sapata_bandeja(FOLGA))
     b.label = "base"
     return b
 
