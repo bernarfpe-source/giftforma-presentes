@@ -102,3 +102,10 @@ REVISAO 01/12/2026 (tarde): base do celular presa na placa verde
 - O rebaixo e fechado embaixo (a bola continua inteira abaixo da prateleira).
 - Emblema de bola na propria bola, logo abaixo da prateleira (pino atras).
 - Base: disco de 120 mm. Conjunto: 123 x 120 x 110 mm.
+
+REVISAO 01/12/2026 (noite): base do celular firme
+- A base do celular (parte da placa verde) tem prateleira de 5 mm, aba de 12 mm com vao do cabo e uma
+  parede que desce ate a base verde (nada em balanco), presa por 2 pinos. Emblema na frente dessa parede.
+- Base verde de 132 mm (a parede apoia nela). Conjunto: 132 x 135 x 110 mm.
+- Impressao do encosto em pe: a prateleira faz uma ponte de ~17 mm (imprime sem suporte na maioria das
+  impressoras; se ceder, ativar suporte so nessa regiao).
