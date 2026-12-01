@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#000;font-family:"Inter","Segoe UI",Arial,sans-serif}
+canvas{display:block}
+.bar{position:absolute;left:0;width:1280px;height:62px;background:#000;z-index:5}
+#top{top:0}#bot{bottom:0}
+#cap{position:absolute;left:64px;top:84px;text-align:left;color:#f3f6f4;font-size:30px;font-weight:300;letter-spacing:6px;text-transform:uppercase;opacity:0;z-index:6;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+#sub{position:absolute;left:66px;top:126px;text-align:left;color:#9fd8b0;font-size:15px;font-weight:400;letter-spacing:4px;opacity:0;z-index:6}
+#title{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:7;opacity:0;color:#fff}
+#title .a{font-size:20px;letter-spacing:10px;font-weight:300;color:#cfd8d3}
+#title .b{font-size:58px;letter-spacing:4px;font-weight:700;margin-top:10px}
+#title .b span{color:#3fbf6a}
+#title .c{font-size:18px;letter-spacing:6px;font-weight:300;margin-top:14px;color:#8fc9a3}
+#fade{position:absolute;inset:0;background:#000;z-index:6;opacity:1}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div class="bar" id="top"></div><div class="bar" id="bot"></div>
+<div id="cap"></div><div id="sub"></div>
+<div id="title"><div class="a">GIFTFORMA APRESENTA</div><div class="b">BOLA <span>RIO NOVO</span></div><div class="c">PORTA-CELULAR · PORTA-CANETAS</div></div>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W=1280,H=720, MM=0.001;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=0.78;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+// fundo de estudio: degrade radial escuro
+const bgc=document.createElement('canvas');bgc.width=512;bgc.height=512;const bg=bgc.getContext('2d');
+const rg=bg.createRadialGradient(256,230,20,256,256,360);rg.addColorStop(0,'#2a3a33');rg.addColorStop(0.55,'#111a16');rg.addColorStop(1,'#040606');
+bg.fillStyle=rg;bg.fillRect(0,0,512,512);
+const bgt=new THREE.CanvasTexture(bgc);bgt.colorSpace=THREE.SRGBColorSpace;scene.background=bgt;
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+scene.environmentIntensity=0.55;
+// luzes: principal (spot), recorte azul atras, preenchimento verde
+const key=new THREE.SpotLight(0xfff4e6,5.5,3,Math.PI/9,0.6,1.2);key.position.set(-0.32,0.55,0.42);key.target.position.set(0,0.06,0);
+key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-0.0004;scene.add(key,key.target);
+const rim=new THREE.DirectionalLight(0x8fc8ff,2.2);rim.position.set(0.35,0.35,-0.5);scene.add(rim);
+const fill=new THREE.PointLight(0xb8e6c8,0.5,1.2);fill.position.set(0.35,0.12,0.3);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xdfe8e4,0x0b120f,0.35));
+// piso escuro com reflexo leve
+const floor=new THREE.Mesh(new THREE.CircleGeometry(6,96),new THREE.MeshStandardMaterial({color:0x0b100e,roughness:0.55,metalness:0.1}));
+scene.fog=new THREE.Fog(0x0b120f,0.55,1.6);
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const cam=new THREE.PerspectiveCamera(32,W/H,0.005,10);
+
+// ---- celular (75 x 160 x 8,5 mm), apoiado na placa inclinada
+const ANG=70*Math.PI/180, PISO=23, YPLACA=-36.876, E=8.5, PH=160, PW=75;
+const toGL=(x,y,z)=>new THREE.Vector3(x*MM,z*MM,-y*MM);
+const phone=new THREE.Group();
+const body=new THREE.Mesh(new RoundedBoxGeometry(PW*MM,PH*MM,E*MM,6,7*MM),
+  new THREE.MeshPhysicalMaterial({color:0x1b1e22,metalness:0.8,roughness:0.28,clearcoat:1}));
+body.castShadow=true;phone.add(body);
+const sc=document.createElement('canvas');sc.width=450;sc.height=960;const s=sc.getContext('2d');
+const sg=s.createLinearGradient(0,0,450,960);sg.addColorStop(0,'#0b5d3a');sg.addColorStop(0.5,'#0e3f6b');sg.addColorStop(1,'#071a2c');
+s.fillStyle=sg;s.fillRect(0,0,450,960);
+s.fillStyle='rgba(255,255,255,.95)';s.font='300 120px Inter, Arial';s.textAlign='center';s.fillText('10:24',225,250);
+s.font='400 30px Inter, Arial';s.fillStyle='rgba(255,255,255,.75)';s.fillText('terça-feira, 1 de dezembro',225,305);
+s.fillStyle='rgba(255,255,255,.9)';s.font='700 54px Inter, Arial';s.fillText('Rio Novo',225,700);
+s.font='300 26px Inter, Arial';s.fillStyle='#9fe0b8';s.fillText('Transportes e Turismo',225,742);
+s.fillStyle='#000';s.beginPath();s.roundRect(165,22,120,34,17);s.fill();
+const st=new THREE.CanvasTexture(sc);st.colorSpace=THREE.SRGBColorSpace;
+const screen=new THREE.Mesh(new THREE.PlaneGeometry((PW-5)*MM,(PH-5)*MM),
+  new THREE.MeshPhysicalMaterial({map:st,emissive:0xffffff,emissiveMap:st,emissiveIntensity:0.32,roughness:0.08,clearcoat:1}));
+screen.position.z=(E/2+0.05)*MM;phone.add(screen);
+phone.rotation.x=-(Math.PI/2-ANG);
+const u=new THREE.Vector3(0,Math.sin(ANG),-Math.cos(ANG)); // para cima ao longo da placa (GL)
+const nrm=new THREE.Vector3(0,Math.cos(ANG),Math.sin(ANG)); // para fora da placa (GL)
+const phoneHome=toGL(0,YPLACA,PISO).add(u.clone().multiplyScalar((PH/2+0.5)*MM)).add(nrm.clone().multiplyScalar((E/2+0.3)*MM));
+phone.position.copy(phoneHome);phone.visible=false;scene.add(phone);
+
+// ---- canetas e marca-textos nos furos do organizador
+const TOPO=125.7;
+const furos=[[-25.6,13.26,11],[-12.8,13.26,11],[0,13.26,11],[12.8,13.26,11],[25.6,13.26,11],[-17.7,26.69,14],[17.7,26.69,14],[0,26.69,11]];
+const cores=[0x1f4fb8,0x111111,0xc22020,0xb9bec4,0x1f4fb8,0xf5e12a,0x41d36a,0x0d7f56];
+const pens=[];
+furos.forEach(([x,y,d],i)=>{
+  const g=new THREE.Group(); const marca=d>12; const r=(marca?6.0:4.0)*MM; const L=(marca?120:140)*MM;
+  const mat=new THREE.MeshPhysicalMaterial({color:cores[i],roughness:marca?0.45:0.3,metalness:i==3?0.9:0.05,clearcoat:0.6});
+  const corpo=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,28),mat);corpo.castShadow=true;g.add(corpo);
+  const tampa=new THREE.Mesh(new THREE.CylinderGeometry(r*1.12,r*1.12,(marca?32:38)*MM,28),
+     new THREE.MeshPhysicalMaterial({color:marca?cores[i]:(i==3?0x222222:cores[i]),roughness:0.25,clearcoat:1,metalness:0.1}));
+  tampa.position.y=L/2-(marca?16:19)*MM;tampa.castShadow=true;g.add(tampa);
+  if(!marca){const clip=new THREE.Mesh(new THREE.BoxGeometry(1.6*MM,30*MM,2.2*MM),new THREE.MeshStandardMaterial({color:0xd8dde2,metalness:1,roughness:0.2}));
+    clip.position.set(0,L/2-22*MM,r+0.8*MM);g.add(clip);}
+  const fim=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,20,12,0,Math.PI*2,0,Math.PI/2),tampa.material);fim.position.y=L/2;g.add(fim);
+  const alt=(marca?48:58+((i*7)%9))*MM;     // quanto fica para fora
+  // inclinadas para tras (o celular deitado passa por cima da fileira da frente)
+  const atras=(y<20?24:13)*Math.PI/180, lado=((i%3)-1)*0.06;
+  g.quaternion.setFromEuler(new THREE.Euler(-atras,i*0.9,lado,'XZY'));
+  const dir=new THREE.Vector3(0,1,0).applyQuaternion(g.quaternion);
+  const home=toGL(x,y,TOPO).add(dir.clone().multiplyScalar(alt-L/2));
+  g.position.copy(home);g.visible=false;scene.add(g);
+  pens.push({g,home,dir,t0:16.0+i*0.38});
+});
+
+// ---- utilidades de tempo
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), ease=t=>{t=cl(t);return t*t*(3-2*t)}, eo=t=>{t=cl(t);return 1-Math.pow(1-t,3)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+// trajeto da camera: [t, azimute(graus, 270=frente), elevacao, distancia, alvo y (m)]
+const K=[[0,250,8,0.62,0.05],[3,232,14,0.56,0.06],[6.5,205,22,0.52,0.06],[9.5,300,16,0.46,0.05],[12.5,250,30,0.42,0.09],
+         [14.0,280,12,0.34,0.10],[15.6,262,8,0.30,0.10],[16.6,150,40,0.30,0.12],[19.6,60,44,0.30,0.12],[22.5,318,16,0.50,0.10],[26,300,9,0.68,0.135]];
+function camAt(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1];const k=ease((t-a[0])/(b[0]-a[0]));
+  return [lerp(a[1],b[1],k),lerp(a[2],b[2],k),lerp(a[3],b[3],k),lerp(a[4],b[4],k)];}
+const CAPS=[[3.2,6.4,'A bola','gomos pretos de encaixe'],[6.6,9.6,'A bandeja','logos Rio Novo e FMF'],[9.8,13.4,'O porta-canetas','aro e organizador'],
+            [13.8,16.0,'O celular','inclinado, dentro da bola'],[16.2,19.6,'As canetas','8 lugares'],[20.2,22.6,'Impressão 3D','peças de encaixe, sem cola']];
+let mixer;const capEl=document.getElementById('cap'),subEl=document.getElementById('sub'),titleEl=document.getElementById('title'),fadeEl=document.getElementById('fade');
+window.renderAt=(t)=>{
+  if(mixer)mixer.setTime(Math.min(t,13.99));
+  // celular desce pela placa
+  const tp=(t-13.9)/1.6; phone.visible=t>=13.9;
+  phone.position.copy(phoneHome).add(u.clone().multiplyScalar((1-eo(tp))*0.16));
+  // canetas caem nos furos, com um pequeno quique
+  for(const p of pens){const k=(t-p.t0)/0.55;p.g.visible=t>=p.t0;let off=(1-eo(k))*0.14;
+    if(k>1&&k<1.5)off=-Math.sin((k-1)/0.5*Math.PI)*0.004; p.g.position.copy(p.home).add(p.dir.clone().multiplyScalar(off));}
+  const [az,el,d,ty]=camAt(t);const A=az*Math.PI/180,Ee=el*Math.PI/180;
+  cam.position.set(Math.cos(A)*Math.cos(Ee)*d, Math.sin(Ee)*d+ty, -Math.sin(A)*Math.cos(Ee)*d);cam.lookAt(0,ty,0);
+  // legendas
+  const c=CAPS.find(c=>t>=c[0]&&t<c[1]);let o=0;if(c){o=Math.min(1,(t-c[0])/0.4,(c[1]-t)/0.4);capEl.textContent=c[2];subEl.textContent=c[3];}
+  capEl.style.opacity=o;subEl.style.opacity=o;
+  // abertura e fechamento
+  fadeEl.style.opacity=t<2.6?Math.max(0.0,1-cl((t-1.6)/1.2)):(t>25.3?cl((t-25.3)/0.7):0);
+  titleEl.style.justifyContent=t>20?'flex-start':'center';titleEl.style.paddingTop=t>20?'92px':'0';
+  const to=t<2.8?Math.min(1,cl((t-0.3)/0.6),cl((2.8-t)/0.5)):(t>23.0?cl((t-23.1)/0.7):0);
+  titleEl.style.opacity=to;
+  renderer.render(scene,cam);
+};
+new GLTFLoader().load('montagem_animada.glb',gltf=>{
+  const root=gltf.scene;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+    if(o.material){o.material.roughness=Math.min(o.material.roughness??0.5,0.42);}}});
+  scene.add(root);mixer=new THREE.AnimationMixer(root);gltf.animations.forEach(c=>mixer.clipAction(c).play());
+  window.renderAt(0);window.pronto=true;
+},undefined,e=>{window.erro=String(e);});
+</script></body></html>

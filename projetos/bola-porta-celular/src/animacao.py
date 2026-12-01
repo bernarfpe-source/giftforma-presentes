@@ -67,7 +67,9 @@ def bola_montagem_animada():
     for nome, t in logos:
         entra(anim, nome, [(t, (0.0, -45.0, 0.0)), (t + 0.6, ZERO)])
     entra(anim, "aro", [(11.3, (0.0, 0.0, 60.0)), (12.3, ZERO)])
-    for peca, t in [("suporte", 6.5), ("apoios_celular", 7.8), ("encosto", 8.6), ("aro", 11.2)] + \
+    entra(anim, "organizador", [(12.4, (0.0, 0.0, 70.0)), (13.4, ZERO)])
+    for peca, t in [("suporte", 6.5), ("apoios_celular", 7.8), ("encosto", 8.6), ("aro", 11.2),
+                    ("organizador", 12.3)] + \
             [(n, t - 0.1) for n, t in logos]:
         aparece(anim, peca, t)
     return montagem
