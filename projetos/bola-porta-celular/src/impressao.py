@@ -113,8 +113,14 @@ def imprimir_logo_fmf_amarelo():
     return _logo("fmf", "amarelo")
 
 
+@model
+def imprimir_organizador():
+    """Organizador de canetas: de cabeca para baixo (a tampa no prato, a saia para cima)."""
+    return peca(no_prato(bola.organizador().shape, virar=True), "organizador", bola.CORES["organizador"])
+
+
 TODAS = [imprimir_corpo_inferior, imprimir_corpo_superior, imprimir_gomos_pretos, imprimir_encosto,
-         imprimir_suporte, imprimir_apoios_celular, imprimir_aro, imprimir_base,
+         imprimir_suporte, imprimir_apoios_celular, imprimir_aro, imprimir_organizador, imprimir_base,
          imprimir_logo_rio_novo_azul, imprimir_logo_rio_novo_verde,
          imprimir_logo_fmf_verde, imprimir_logo_fmf_azul, imprimir_logo_fmf_amarelo]
 

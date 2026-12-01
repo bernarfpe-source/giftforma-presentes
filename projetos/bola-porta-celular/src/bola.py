@@ -107,7 +107,7 @@ FASCIA_H = 8.0       # a frente da bandeja sobe 8 mm acima do piso (cabe o logo;
 
 CORES = {"corpo_inferior": "#F4F4F2", "corpo_superior": "#F4F4F2", "encosto": "#2E8B3C",
          "apoios_celular": "#2E8B3C",
-         "suporte": "#F4F4F2", "aro": "#F4F4F2", "base": "#2E8B3C",
+         "suporte": "#F4F4F2", "aro": "#F4F4F2", "organizador": "#2E8B3C", "base": "#2E8B3C",
          "gomos_inferior": "#1A1A1A", "gomos_superior": "#1A1A1A"}
 
 _a = math.radians(ANG_APOIO)
@@ -1192,6 +1192,54 @@ def emblema_bola():
 
 
 # ------------------------------------------------------------------ ARO E BASE
+ORG_ESP, ORG_SAIA, ORG_ABA = 2.5, 5.5, 5.0     # organizador: espessura da tampa, saia por dentro, aba sobre o aro
+ORG_FURO_CANETA, ORG_FURO_MARCA = 11.0, 14.0   # diametros dos furos (caneta, marca-texto)
+
+
+def _regiao_organizador(r, folga=0.0):
+    """O "D" da boca do porta-canetas: circulo de raio r atras da placa verde."""
+    y0 = y_no_encosto(Z_TOPO, frente=False) + PAREDE + 1.2 + folga   # atras da parede do rebaixo
+    return cilindro(r, -500, 500) & caixa(-200, 200, y0, 200, -500, 500), y0
+
+
+def furos_organizador():
+    """(x, y, diametro): na frente 5 furos de caneta; atras 2 de marca-texto (encaixados entre os da
+    frente) e mais 1 de caneta no meio. 8 furos."""
+    y0 = y_no_encosto(Z_TOPO, frente=False) + PAREDE + 1.2 + 1.6 + 1.8
+    dc, dm, vao = ORG_FURO_CANETA, ORG_FURO_MARCA, 1.8
+    passo = dc + vao
+    y1 = y0 + dc / 2
+    frente = [((k - 2) * passo, y1, dc) for k in range(5)]
+    xm = 1.5 * passo - 1.5                             # entre o 2o e o 3o furo, contando do meio
+    dx = xm - passo
+    y2 = y1 + math.sqrt((dc / 2 + dm / 2 + vao) ** 2 - dx ** 2)
+    return frente + [(-xm, y2, dm), (xm, y2, dm), (0.0, y2, dc)]
+
+
+@model
+def organizador():
+    """6) Organizador de canetas: tampa verde em "D" com furos, apoiada em cima do aro, e uma saia por
+    dentro que trava a posicao (sai para limpar). Imprimir de cabeca para baixo (tampa no prato)."""
+    _, _, r_boca = boca()
+    r_int = r_boca - FOLGA - 2.6                    # furo do aro
+    tampa, y0 = _regiao_organizador(r_int + ORG_ABA)
+    tampa = tampa & cilindro(500, ALTURA + 0.2, ALTURA + 0.2 + ORG_ESP)
+    saia_ext, _ = _regiao_organizador(r_int - FOLGA)
+    saia_int, _ = _regiao_organizador(r_int - FOLGA - 1.6, 1.6)
+    saia = (saia_ext - saia_int) & cilindro(500, ALTURA + 0.2 - ORG_SAIA, ALTURA + 0.3)
+    o = tampa + saia
+    try:
+        o = bd.fillet(o.edges().group_by(bd.Axis.Z)[-1], 1.2)
+    except Exception:
+        pass
+    for x, y, d in furos_organizador():
+        o = o - cilindro(d / 2, ALTURA - 20, ALTURA + 10, x=x, y=y)
+    o = _maior(o - forma_encosto(FOLGA))
+    o.label = "organizador"
+    o.color = CORES["organizador"]
+    return o
+
+
 @model
 def aro():
     """4) Anel da boca, com espiga conica; aberto so na frente, onde o celular passa."""
@@ -1226,7 +1274,7 @@ def base():
 
 PECAS = [("corpo_inferior", corpo_inferior), ("corpo_superior", corpo_superior),
          ("gomos_inferior", gomos_inferior), ("gomos_superior", gomos_superior), ("encosto", encosto),
-         ("suporte", suporte), ("apoios_celular", apoios_celular), ("aro", aro), ("base", base),
+         ("suporte", suporte), ("apoios_celular", apoios_celular), ("aro", aro), ("organizador", organizador), ("base", base),
          ("logo_rio_novo_azul", logo_rio_novo_azul), ("logo_rio_novo_verde", logo_rio_novo_verde),
          ("logo_fmf_verde", logo_fmf_verde), ("logo_fmf_azul", logo_fmf_azul),
          ("logo_fmf_amarelo", logo_fmf_amarelo)]
@@ -1250,7 +1298,7 @@ def bola_5_pecas():
     montagem = bd.Compound(children=partes)
     montagem.label = "bola_5_pecas"
     bb = montagem.bounding_box()
-    assert abs(bb.max.Z - ALTURA) < 0.5, bb.max.Z
+    assert abs(bb.max.Z - (ALTURA + 0.2 + ORG_ESP)) < 0.5, bb.max.Z
     return montagem
 
 

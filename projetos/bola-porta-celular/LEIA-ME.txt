@@ -142,3 +142,8 @@ REVISAO 01/12/2026: base mais fina (custo)
 - Base verde de 5 mm (era 8 mm): todo o conjunto desce 3 mm; altura total 123 mm. Encaixes que entram na
   base encurtados (pezinhos da placa 3,5 mm, pinos da bandeja 3 mm) para nao furarem o fundo.
 - Base: ~63 g (era ~75 g). Custo estimado por bola: R$ 94,74 -> R$ 92,22.
+
+REVISAO 01/12/2026: organizador de canetas
+- organizador: tampa verde em "D" (2,5 mm) com 8 furos (6 de caneta de 11 mm e 2 de marca-texto de 14 mm),
+  apoiada em cima do aro, com saia de 5,5 mm por dentro que trava a posicao. Sai para limpar.
+  Imprimir de cabeca para baixo (tampa no prato). ~8 g. Altura total: 125,7 mm.
