@@ -6,8 +6,7 @@
   corpo_inferior   - de boca para baixo (a divisao no prato), branco
   corpo_superior   - de cabeca para baixo (o topo no prato), branco
   gomos_pretos     - placas pretas dos gomos, deitadas pelo fundo reto; coladas nos rebaixos da bola
-  encosto          - deitado de costas no prato (placa com os pezinhos)
-  apoios_celular   - os dois blocos verdes, de pe
+  encosto          - em pe como fica na bola (placa verde + prateleira + aba numa peca so)
   suporte, base    - como ficam na mesa
   aro              - de cabeca para baixo
   logos            - plaquinha de tras no prato, colunas para cima
@@ -57,21 +56,8 @@ def imprimir_gomos_pretos():
 
 @model
 def imprimir_encosto():
-    # mesma geometria do modelo `encosto`, no plano do canal; a rampa (y local) vira a vertical
-    # placa deitada de costas no prato (os pezinhos ficam no mesmo plano: sem suporte)
-    return peca(no_prato(bola.forma_encosto_local_recortada()), "encosto", bola.CORES["encosto"])
-
-
-@model
-def imprimir_suporte():
-    return peca(no_prato(bola.suporte().shape), "suporte", bola.CORES["suporte"])
-
-
-@model
-def imprimir_apoios_celular():
-    """Os dois blocos verdes, de pe como ficam na bandeja."""
-    a = bd.Compound([bola.bloco_verde(1), bola.bloco_verde(-1)])
-    return peca(no_prato(a), "apoios_celular", bola.CORES["apoios_celular"])
+    """Placa verde com a prateleira: em pe, como fica na bola (a prateleira e o avental no prato)."""
+    return peca(no_prato(bola.encosto().shape), "encosto", bola.CORES["encosto"])
 
 
 @model
@@ -134,8 +120,7 @@ def imprimir_emblema_bola():
     return peca(no_prato(disco + pent), "emblema_bola", "#F4F4F2")
 
 
-TODAS = [imprimir_corpo_inferior, imprimir_corpo_superior, imprimir_gomos_pretos, imprimir_encosto, imprimir_suporte,
-         imprimir_apoios_celular,
+TODAS = [imprimir_corpo_inferior, imprimir_corpo_superior, imprimir_gomos_pretos, imprimir_encosto,
          imprimir_aro, imprimir_base, imprimir_logo_rio_novo_azul, imprimir_logo_rio_novo_verde,
          imprimir_logo_rio_novo_faixa_verde, imprimir_logo_rio_novo_faixa_amarela,
          imprimir_logo_fmf_verde, imprimir_logo_fmf_azul, imprimir_logo_fmf_branco,

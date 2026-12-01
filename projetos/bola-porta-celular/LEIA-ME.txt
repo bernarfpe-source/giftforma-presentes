@@ -94,3 +94,11 @@ REVISAO 01/12/2026 (encaixe, celular inclinado, cara de bola)
 - Tudo de encaixe, sem cola: encosto (pezinhos no piso da bandeja), bandeja (2 pinos retangulares nos 2
   encaixes da base), blocos verdes (rebaixos do piso), emblema (pino atras), logos Rio Novo (presos por
   dentro), metades do escudo FMF (presas por dentro), letras e estrela da FMF (sob pressao, folga 0,05 mm).
+
+REVISAO 01/12/2026 (tarde): base do celular presa na placa verde
+- Sem bandeja separada: a placa verde (encosto) tem embaixo a prateleira do celular com aba e vao do cabo,
+  tudo numa peca so. Ela entra no rebaixo da bola: a prateleira num rasgo da bola e 2 pinos atras em furos
+  do fundo do rebaixo (encaixe). Imprimir em pe, como fica na bola.
+- O rebaixo e fechado embaixo (a bola continua inteira abaixo da prateleira).
+- Emblema de bola na propria bola, logo abaixo da prateleira (pino atras).
+- Base: disco de 120 mm. Conjunto: 123 x 120 x 110 mm.

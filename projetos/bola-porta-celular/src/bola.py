@@ -46,7 +46,7 @@ LOGO_LARG = model.param("largura_logo", 54.0, min=25, max=70, unit="mm")
 FOLGA = model.param("folga_encaixe", 0.2, min=0.1, max=0.4, unit="mm")
 
 ALTURA = 110.0        # altura total (topo do aro)
-BASE_R = 66.0         # raio da base (132 mm: cabe a bandeja na frente da bola)
+BASE_R = 60.0         # raio da base (120 mm)
 BASE_H = 8.0          # espessura da base; a bola assenta em cima
 ZC = BASE_H + 52.0    # centro da bola
 Z_TOPO = ALTURA - 6.0  # corte do topo da bola (o aro tem 6 mm)
@@ -58,7 +58,10 @@ ENC_ESP = 3.0                      # espessura do encosto (placa verde)
 LABIO = 5.0                        # a borda branca do rebaixo fica 5 mm na frente da placa verde
 CANAL_MEIO = 54.0                  # largura do rebaixo na "cintura" (o rebaixo e mais largo em cima e embaixo)
 SAIA_LARG = 76.0                   # largura embaixo, onde o rebaixo entra na bandeja
-Z_OMBRO, Z_CINTURA, Z_SAIA = 78.0, 42.0, 32.0
+Z_OMBRO, Z_CINTURA, Z_SAIA = 78.0, 50.0, 32.0
+Z_PRAT, PRAT_ESP = 34.0, 4.0        # prateleira do celular presa embaixo da placa verde (topo, espessura)
+PRAT_W, ABA_H, ABA_ESP, VAO_CABO = 44.0, 9.0, 4.0, 24.0   # meia largura, aba acima da prateleira, espessura, vao do cabo
+AVENTAL = 0.0                      # a aba nao desce: o emblema fica na bola, abaixo da prateleira
 ENC_TOPO_Z = 100.0                 # topo do encosto
 PE_ENC_L, PE_ENC_H, PE_ENC_X = 12.0, 3.0, 24.0   # pezinhos do encosto (entram no piso da bandeja)
 PISO_Z = 22.0                      # piso da bandeja, onde o celular apoia
@@ -112,17 +115,14 @@ def meia_largura_canal(z):
     if z >= Z_CINTURA:
         t = (Z_OMBRO - z) / (Z_OMBRO - Z_CINTURA)
         return CANAL_LARG / 2 + t * (CANAL_MEIO - CANAL_LARG) / 2
-    if z >= Z_SAIA:
-        t = (Z_CINTURA - z) / (Z_CINTURA - Z_SAIA)
-        return CANAL_MEIO / 2 + t * (SAIA_LARG - CANAL_MEIO) / 2
-    return SAIA_LARG / 2
+    return CANAL_MEIO / 2
 
 
 def _tangente_borda():
     """Distancia (do centro, ao longo de N) do plano inclinado que encosta na borda branca do rebaixo:
     o celular apoia ali; a placa verde fica LABIO mm atras (dentro da bola)."""
     d = 0.0
-    z = BASE_H
+    z = Z_PRAT
     while z <= Z_TOPO:
         x = meia_largura_canal(z)
         q = R ** 2 - x ** 2 - (z - ZC) ** 2
@@ -186,13 +186,13 @@ def y_local(z):
 
 def perfil_canal(mais_lado=0.0):
     """Contorno do rebaixo no plano do encosto (x para a direita, y subindo pela rampa): largo em cima,
-    cintura no meio e saia embaixo, cantos arredondados. Aberto em cima (o celular passa) e embaixo."""
-    zs = [ALTURA + 80, Z_OMBRO, Z_CINTURA, Z_SAIA, -60]
+    cintura no meio; aberto em cima (o celular passa) e fechado embaixo, na prateleira do celular."""
+    zs = [ALTURA + 80, Z_OMBRO, Z_CINTURA, Z_PRAT - PRAT_ESP]
     meia = [(meia_largura_canal(z), y_local(z)) for z in zs]
     pts = meia + [(-x, y) for x, y in reversed(meia)]
     f = bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, 0) for x, y in pts], close=True))
-    dobras = [v for v in f.vertices() if y_local(Z_SAIA) - 1 < v.Y < y_local(Z_OMBRO) + 1]
-    f = bd.fillet(dobras, 6.0)
+    dobras = [v for v in f.vertices() if v.Y < y_local(Z_OMBRO) + 1]
+    f = bd.fillet(dobras, 5.0)
     return bd.offset(f, mais_lado) if mais_lado else f
 
 
@@ -770,25 +770,51 @@ def logo_fmf_amarelo():
 # ------------------------------------------------------------------ ENCOSTO (placa verde)
 def forma_encosto_local(folga=0.0):
     """Placa verde no plano do fundo do rebaixo (z local de 0 a ENC_ESP): o contorno do rebaixo menos a
-    folga, topo levemente curvo com cantos arredondados, desce ate a base e tem dois pezinhos."""
+    folga, topo levemente curvo com cantos arredondados, e dois pinos atras (encaixe no fundo do rebaixo)."""
     f = folga
-    y_baixo, y_topo = y_local(PISO_Z - 3.0), y_local(ENC_TOPO_Z)   # a placa nasce no piso da bandeja
+    y_baixo, y_topo = y_local(Z_PRAT - PRAT_ESP), y_local(ENC_TOPO_Z)
     faixa = bd.Pos(0, (y_baixo + y_topo) / 2 - 150) * bd.Rectangle(300, y_topo - y_baixo + 300)
     arco = bd.Pos(0, y_topo - 400) * bd.Circle(400)                    # topo levemente curvo
     placa = (perfil_canal(f - FOLGA) & faixa & arco).faces()[0]
     cantos = [v for v in placa.vertices() if v.Y > y_topo - 5 and abs(v.X) > 5]   # os dois cantos do topo
     placa = bd.fillet(cantos, 8.0)
-    placa = (placa & (bd.Pos(0, y_baixo + 200 - f) * bd.Rectangle(300, 400))).faces()[0]
-    pes = [bd.Pos(s * PE_ENC_X, y_baixo - PE_ENC_H / 2 + 0.5) * bd.Rectangle(PE_ENC_L + 2 * f, PE_ENC_H + 1 + 2 * f)
-           for s in (-1, 1)]
-    forma = placa + pes[0] + pes[1]
-    return bd.extrude(bd.Pos(0, 0, -f) * forma, ENC_ESP + 2 * f, dir=(0, 0, 1))
+    # em cima a placa fica dentro do circulo em que a face da frente corta a bola (embutida, espessura cheia)
+    r_frente = math.sqrt((R - 1.0 + f) ** 2 - (D_APOIO + ENC_ESP + f) ** 2)
+    y_canto = y_local(Z_OMBRO + 2.0)
+    de_cima = bd.Pos(0, y_canto + 150) * bd.Rectangle(300, 300)
+    de_baixo = bd.Pos(0, y_canto - 150) * bd.Rectangle(300, 300)
+    placa = (placa & de_baixo) + (placa & de_cima & bd.Circle(r_frente))
+    placa = placa.faces()[0] if len(placa.faces()) == 1 else bd.Compound(placa.faces()).fuse().faces()[0]
+    p = bd.extrude(bd.Pos(0, 0, -f) * placa, ENC_ESP + 2 * f, dir=(0, 0, 1))
+    y_pino = y_local(Z_CINTURA + 4.0)
+    for sx in (-1, 1):
+        p = p + bd.Pos(sx * 18.0, y_pino, -PAREDE - 0.5 - f) * bd.Cylinder(2.5 + f, PAREDE + 0.6 + f, align=CIMA)
+    return p
+
+
+def medidas_prateleira():
+    """(y da frente da placa na prateleira, y das costas da aba, y da frente da aba)."""
+    y_pf = y_no_encosto(Z_PRAT)
+    y_aba = y_pf - LABIO - CELULAR_ESP              # cabe celular com capinha, mesmo o que apoia na borda
+    return y_pf, y_aba, y_aba - ABA_ESP
+
+
+def prateleira(folga=0.0):
+    """Prateleira e aba do celular, presas embaixo da placa verde; a frente acompanha a curva da bola."""
+    f = folga
+    y_pf, y_aba, y_frente = medidas_prateleira()
+    z0 = Z_PRAT - PRAT_ESP
+    w = PRAT_W + f
+    piso = caixa(-w, w, y_frente - f, y_pf + 6.0, z0 - f, Z_PRAT + f)
+    aba = caixa(-w, w, y_frente - f, y_aba + f, z0 - AVENTAL - f, Z_PRAT + ABA_H + f)
+    if not f:
+        aba = aba - caixa(-VAO_CABO / 2, VAO_CABO / 2, y_frente - 5, y_aba + 5, Z_PRAT + 1.5, Z_PRAT + ABA_H + 5)
+    return (piso + aba) & esfera(R + 9.0 + f)
 
 
 def forma_encosto(folga=0.0):
     e = plano_apoio().location * forma_encosto_local(folga)
-    # na altura da bola, a placa fica por dentro da superficie (embutida, sem canto saindo para fora)
-    return e & esfera(R - 1.0 + folga)                  # a placa fica toda dentro da bola
+    return acima(e, Z_PRAT - PRAT_ESP - folga) + prateleira(folga)
 
 
 def forma_encosto_local_recortada():
@@ -798,8 +824,8 @@ def forma_encosto_local_recortada():
 
 @model
 def encosto():
-    """2) Placa verde do celular, com dois pezinhos que entram na base."""
-    e = forma_encosto()
+    """2) Placa verde do celular com a prateleira e a aba presas embaixo; dois pinos atras."""
+    e = _maior(forma_encosto())
     e.label = "encosto"
     return e
 
@@ -864,7 +890,10 @@ def corpo_inteiro():
             bola = bola + pino_gomo(v, cantos)             # pino de encaixe da placa preta
     for i in range(len(LOGOS)):
         bola = bola - no_lugar(i, geometria_logo(i)[1])
-    return bola - costuras()
+    loc = emblema_plano().location                       # rebaixo e furo do pino do emblema
+    emb = loc * bd.Cylinder(EMBLEMA_R + FOLGA, 2 * EMBLEMA_ESP) + \
+        loc * bd.Cylinder(EMBLEMA_PINO + FOLGA, 2 * EMBLEMA_ESP + 2 * EMBLEMA_PINO_H)
+    return bola - costuras() - forma_encosto(FOLGA) - emb  # rasgo da prateleira e furos dos pinos
 
 
 @model
@@ -976,8 +1005,10 @@ def bloco_verde(sx, folga=0.0):
 
 
 def emblema_plano():
-    _, _, y_frente = medidas_suporte()
-    return bd.Plane(origin=(0, y_frente, (BASE_H + PISO_Z) / 2), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+    """Na frente da bola, logo abaixo da prateleira, no meio (perpendicular a superficie)."""
+    z = Z_PRAT - PRAT_ESP - 9.0                       # na bola, logo abaixo da prateleira
+    n = bd.Vector(0, -math.sqrt(R ** 2 - (z - ZC) ** 2), z - ZC).normalized()
+    return bd.Plane(origin=C + n * R, x_dir=(1, 0, 0), z_dir=n)
 
 
 @model
@@ -1058,7 +1089,7 @@ def aro():
 def base_centro_y():
     """A base (120 mm) fica um pouco para a frente da bola, para caber a bandeja."""
     _, _, y_frente = medidas_suporte()
-    return min(0.0, y_frente - 5.0 + BASE_R)
+    return 0.0
 
 
 @model
@@ -1067,14 +1098,14 @@ def base():
     b = cilindro(BASE_R, 0, BASE_H, y=base_centro_y())
     b = bd.fillet(b.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Z)[-1], 3.0)
     b = b - cilindro(PE_R + FOLGA, BASE_H - PE_H - FOLGA, BASE_H + 1)
-    b = _maior(b - pinos_bandeja(FOLGA))           # os dois encaixes retangulares (pinos da bandeja)
+    b = _maior(b)
     b.label = "base"
     return b
 
 
 PECAS = [("corpo_inferior", corpo_inferior), ("corpo_superior", corpo_superior),
          ("gomos_inferior", gomos_inferior), ("gomos_superior", gomos_superior), ("encosto", encosto),
-         ("suporte", suporte), ("apoios_celular", apoios_celular), ("aro", aro), ("base", base),
+         ("aro", aro), ("base", base),
          ("logo_rio_novo_azul", logo_rio_novo_azul), ("logo_rio_novo_verde", logo_rio_novo_verde),
          ("logo_rio_novo_faixa_verde", logo_rio_novo_faixa_verde),
          ("logo_rio_novo_faixa_amarela", logo_rio_novo_faixa_amarela),
