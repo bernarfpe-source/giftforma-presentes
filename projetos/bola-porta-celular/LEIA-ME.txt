@@ -134,3 +134,6 @@ REVISAO 01/12/2026 (logos na bandeja, gomos pela bola toda)  <- VERSAO ATUAL
 - Sem o emblema de bola na bandeja (o lugar e dos logos).
 - Gomos pretos: padrao da bola girado para caber o maximo de gomos (6 placas, espacados pela bola toda).
 - Checagem: nenhuma peca invade outra; as 13 pecas passam na checagem de impressao FDM (so avisos).
+- (ajuste) Gomos pretos como bola de futebol classica: pentagonos pretos cercados por hexagonos brancos, em
+  toda a volta. 8 placas pretas (as que cruzam a emenda tambem: o anel de encaixe e interrompido atras
+  delas). Filete branco de 1,5 mm entre o gomo e a borda do rebaixo do celular. Costuras gravadas.

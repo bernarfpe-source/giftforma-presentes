@@ -237,7 +237,7 @@ def direcoes_pentagonos():
         for s2 in (-1, 1):
             vs += [bd.Vector(0, s1, s2 * phi), bd.Vector(s1, s2 * phi, 0), bd.Vector(s2 * phi, 0, s1)]
     # giro do padrao escolhido para deixar o maximo de gomos a vista, longe dos logos, do canal e da emenda
-    m = ((0.620422, -0.187558, 0.761511), (-0.610336, -0.725233, 0.318633), (0.492511, -0.662464, -0.564424))
+    m = ((0.783663, -0.543242, -0.301263), (0.468962, 0.835434, -0.286574), (0.407365, 0.083296, 0.909459))
     return [bd.Vector(*(r[0] * v.X + r[1] * v.Y + r[2] * v.Z for r in m)).normalized() for v in vs]
 
 
@@ -259,11 +259,14 @@ def pentagonos(evitar):
     return gomos
 
 
+@memo
 def gomos_escolhidos():
-    """(direcao do centro, 5 cantos) de cada gomo que cabe na bola (longe dos logos e da emenda)."""
+    """(direcao do centro, 5 cantos) de cada gomo preto (pentagono) da bola: todos os que aparecem, mesmo
+    cortados pelo rebaixo do celular, pela emenda ou pela base (com pelo menos 30% a vista)."""
     vs = direcoes_pentagonos()
     casca = esfera(R + 1) - esfera(R - GOMO)
     evitar = _evitar_gomos()
+    fora = _fora()
     saida = []
     for v in vs:
         viz = [w for w in vs if 0.4 < v.dot(w) < 0.5]
@@ -274,8 +277,12 @@ def gomos_escolhidos():
         perto = bd.Wire.make_polygon([C + d * 2 for d in cantos], close=True)
         longe = bd.Wire.make_polygon([C + d * (R * 1.3) for d in cantos], close=True)
         g = bd.Solid.make_loft([perto, longe]) & casca
-        if not any(_encosta(g, e) for e in evitar):
-            saida.append((v, cantos))
+        if any(_encosta(g, e) for e in evitar):
+            continue
+        visto = g & fora
+        if visto is None or visto.volume < 0.3 * g.volume:
+            continue
+        saida.append((v, cantos))
     return saida
 
 
@@ -290,8 +297,12 @@ def _pentagono_plano(v, cantos, mais=0.0):
 GOMO_PINO_R, GOMO_PINO_H = 2.0, 2.2   # pino atras da placa do gomo (encaixe no furo da bola)
 
 
+GOMO_MARGEM_CANAL = 1.5   # filete branco entre o gomo preto e a borda do rebaixo do celular (parede firme)
+
+
 def _fora():
-    return abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(FOLGA)
+    """Onde a placa preta pode ficar: na bola, fora da boca e longe da borda do rebaixo do celular."""
+    return abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(2 * FOLGA + GOMO_MARGEM_CANAL)
 
 
 def _gomo_inteiro(v, cantos):
@@ -305,8 +316,9 @@ def _gomo_inteiro(v, cantos):
 def pino_gomo(v, cantos, folga=0.0):
     """Pino que sai do fundo do rebaixo (faz parte da bola) e entra no furo da placa preta."""
     _, d_b = _pentagono_plano(v, cantos)
+    h = min(GOMO_PINO_H, R - d_b - 0.9)          # o pino nunca chega na face de cima da placa
     base = bd.Plane(origin=C + v * (d_b - 0.5), z_dir=v)
-    return base.location * bd.Cylinder(GOMO_PINO_R + folga, GOMO_PINO_H + 0.5 + folga, align=CIMA)
+    return base.location * bd.Cylinder(GOMO_PINO_R + folga, h + 0.5 + folga, align=CIMA)
 
 
 def placa_gomo(v, cantos):
@@ -319,7 +331,7 @@ def placa_gomo(v, cantos):
 
 def rebaixo_gomo(v, cantos):
     f, d_b = _pentagono_plano(v, cantos, FOLGA)
-    return bd.extrude(f, R + 5 - d_b, dir=v)
+    return bd.extrude(f, R + 5 - d_b, dir=v) - canal(FOLGA + GOMO_MARGEM_CANAL)
 
 
 def reforco_gomo(v, cantos):
@@ -327,7 +339,7 @@ def reforco_gomo(v, cantos):
     f, d_b = _pentagono_plano(v, cantos, 3.0)
     r = bd.extrude(bd.Pos(*(-v * GOMO_REFORCO)) * f, GOMO_REFORCO + 4.0, dir=v) & esfera(R - COSTURA_P - 0.4)   # abaixo do fundo das costuras
     r = abaixo(acima(r, BASE_H), Z_TOPO - 6.0)          # nao entra na espiga do aro nem passa da bola
-    return r - cilindro(R + 2, Z_CORTE - RESSALTO_H - 2.5, Z_CORTE + 2.5)
+    return r
 
 
 COSTURA_L, COSTURA_P = 1.0, 0.7   # costuras da bola: sulcos de 1 mm de largura e 0,7 mm de fundo
@@ -934,19 +946,35 @@ def oco_do_pe():
     return cone(z_a - z_0, 0.0, z_0, z_a)
 
 
+def _setores_sem_ressalto(abre):
+    """Cunhas (a partir do centro) atras dos losangos pretos que cruzam a emenda: ali nao ha ressalto,
+    para a parede atras do rebaixo ficar cheia."""
+    cunhas = []
+    for v, cantos in gomos_escolhidos():
+        zs = [(C + d * R).Z for d in cantos]
+        if min(zs) < Z_CORTE + 3.0 and max(zs) > Z_CORTE - RESSALTO_H - 3.0:
+            cs = [(v + (d - v) * abre).normalized() for d in cantos]
+            perto = bd.Wire.make_polygon([C + d * 2 for d in cs], close=True)
+            longe = bd.Wire.make_polygon([C + d * (R * 1.3) for d in cs], close=True)
+            cunhas.append(bd.Solid.make_loft([perto, longe]))
+    return cunhas
+
+
 def ressalto(folga=0.0):
-    """Anel que desce da metade de cima e entra na de baixo."""
+    """Anel que desce da metade de cima e entra na de baixo (interrompido atras dos losangos da emenda)."""
     r0 = r_esfera_em(R - PAREDE, Z_CORTE) - 0.6
     a = anel(r0 - (3.0 if folga else 0.0), r0 + RESSALTO_ESP + folga, Z_CORTE - RESSALTO_H - folga,
              Z_CORTE + (1.0 if folga else 0.0))
-    return a - canal(PAREDE + 1.0 - folga, PAREDE + 1.0 - folga)
+    a = a - canal(PAREDE + 1.0 - folga, PAREDE + 1.0 - folga)
+    for c in _setores_sem_ressalto(1.30 if folga else 1.40):    # o canal fica mais comprido que o anel
+        a = a - c
+    return a
 
 
 def _evitar_gomos():
     """Onde nao vai gomo: em volta dos logos e na emenda das metades (o encaixe por dentro deixaria
     a parede fina demais atras do gomo)."""
     evitar = [no_lugar(i, geometria_logo(i)[3]) for i in LOGOS_NA_BOLA]
-    evitar.append(cilindro(R + 2, Z_CORTE - RESSALTO_H - 1.5, Z_CORTE + 1.5))
     evitar.append(cilindro(R + 2, Z_TOPO - 10.0, Z_TOPO + 5.0))   # na boca o gomo viraria lasca
     return evitar
 
@@ -999,7 +1027,7 @@ def corpo_superior():
 def gomos_na_bola():
     """As placas pretas dos gomos, coladas nos rebaixos (fundo reto, topo rente a bola).
     Impressao: todas juntas, so em preto, sem troca de filamento."""
-    fora = abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(FOLGA)
+    fora = _fora()
     placas = [placa_gomo(v, c) & fora for v, c in gomos_escolhidos()]
     return bd.Compound([s for p in placas if p is not None for s in p.solids() if s.volume > 1.0])
 
@@ -1027,7 +1055,7 @@ def gomos_superior():
 
 def placas_gomos_no_prato():
     """Cada placa de gomo deitada pelo fundo reto, lado a lado (para imprimir)."""
-    fora = abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(FOLGA)
+    fora = _fora()
     deitadas, x = [], 0.0
     for v, cantos in gomos_escolhidos():
         p = placa_gomo(v, cantos) & fora
@@ -1037,9 +1065,17 @@ def placas_gomos_no_prato():
         plano = bd.Plane(origin=C + v * d_b, z_dir=v)
         p = plano.location.inverse() * p
         bb = p.bounding_box()
-        deitadas.append(bd.Pos(x - bb.min.X, -bb.center().Y, -bb.min.Z) * p)
+        deitadas.append((bb, p))
+    # grade de ate 200 mm de largura (cabe no prato)
+    x = y = linha = 0.0
+    no_prato = []
+    for bb, p in deitadas:
+        if x + bb.size.X > 200.0:
+            x, y, linha = 0.0, y + linha + 4.0, 0.0
+        no_prato.append(bd.Pos(x - bb.min.X, y - bb.min.Y, -bb.min.Z) * p)
         x += bb.size.X + 4.0
-    return bd.Compound(deitadas)
+        linha = max(linha, bb.size.Y)
+    return bd.Compound(no_prato)
 
 
 # ------------------------------------------------------------------ SUPORTE (bandeja em U)
