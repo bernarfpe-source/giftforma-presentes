@@ -84,3 +84,13 @@ NOVA FRENTE (padrao da referencia, 27/11/2026)
 - emblema_bola: bola classica (pentagono + 5 gomos) em relevo preto.
 - base: disco verde de 120 mm com os 2 encaixes do encosto.
 - Montagem: base > bola > encosto (pezinhos na base) > bandeja > blocos verdes > emblema > aro.
+
+REVISAO 01/12/2026 (encaixe, celular inclinado, cara de bola)
+- Placa verde inclinada 20 graus para tras (70 graus), entrando na bola; o celular apoia na borda branca do
+  rebaixo (rebaixo de 62 mm em cima, 54 no meio). Bandeja baixa e curva, colada na bola; base de 132 mm.
+- Costuras da bola gravadas (sulcos de 1 mm x 0,7 mm) em toda a area branca, fora dos logos e da emenda.
+- Gomos pretos: placas pretas de ENCAIXE (gomos_pretos.3mf, so preto, sem troca de filamento); cada placa
+  tem um furo que entra no pino que sai do rebaixo da bola.
+- Tudo de encaixe, sem cola: encosto (pezinhos no piso da bandeja), bandeja (2 pinos retangulares nos 2
+  encaixes da base), blocos verdes (rebaixos do piso), emblema (pino atras), logos Rio Novo (presos por
+  dentro), metades do escudo FMF (presas por dentro), letras e estrela da FMF (sob pressao, folga 0,05 mm).

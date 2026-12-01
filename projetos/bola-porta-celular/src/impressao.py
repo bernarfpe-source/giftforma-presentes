@@ -3,9 +3,9 @@
 # ///
 """Cada peca da bola na posicao de imprimir (no prato, z = 0, centrada), sem suporte.
 
-  corpo_inferior   - de boca para baixo (a divisao no prato); 2 cores: branco + gomos pretos (AMS)
-  corpo_superior   - de cabeca para baixo (o topo no prato); 2 cores: branco + gomos pretos (AMS)
-                     sem AMS: imprimir so o branco e pintar os rebaixos dos gomos de preto
+  corpo_inferior   - de boca para baixo (a divisao no prato), branco
+  corpo_superior   - de cabeca para baixo (o topo no prato), branco
+  gomos_pretos     - placas pretas dos gomos, deitadas pelo fundo reto; coladas nos rebaixos da bola
   encosto          - deitado de costas no prato (placa com os pezinhos)
   apoios_celular   - os dois blocos verdes, de pe
   suporte, base    - como ficam na mesa
@@ -39,23 +39,20 @@ def peca(shape, nome, cor):
     return shape
 
 
-def _metade_com_gomos(corpo, gomos, nome):
-    """Metade da bola + gomos pretos, as duas cores no mesmo lugar (multicor/AMS)."""
-    c = peca(corpo().shape, nome, bola.CORES[nome])
-    g = peca(gomos().shape, f"gomos_{nome.split('_')[1]}", bola.CORES[f"gomos_{nome.split('_')[1]}"])
-    junto = no_prato(bd.Compound(children=[c, g]), virar=True)
-    junto.label = nome
-    return junto
-
-
 @model
 def imprimir_corpo_inferior():
-    return _metade_com_gomos(bola.corpo_inferior, bola.gomos_inferior, "corpo_inferior")
+    return peca(no_prato(bola.corpo_inferior().shape, virar=True), "corpo_inferior", bola.CORES["corpo_inferior"])
 
 
 @model
 def imprimir_corpo_superior():
-    return _metade_com_gomos(bola.corpo_superior, bola.gomos_superior, "corpo_superior")
+    return peca(no_prato(bola.corpo_superior().shape, virar=True), "corpo_superior", bola.CORES["corpo_superior"])
+
+
+@model
+def imprimir_gomos_pretos():
+    """Todas as placas dos gomos, deitadas pelo fundo reto: so preto, sem troca de filamento."""
+    return peca(no_prato(bola.placas_gomos_no_prato()), "gomos_pretos", bola.CORES["gomos_superior"])
 
 
 @model
@@ -137,7 +134,7 @@ def imprimir_emblema_bola():
     return peca(no_prato(disco + pent), "emblema_bola", "#F4F4F2")
 
 
-TODAS = [imprimir_corpo_inferior, imprimir_corpo_superior, imprimir_encosto, imprimir_suporte,
+TODAS = [imprimir_corpo_inferior, imprimir_corpo_superior, imprimir_gomos_pretos, imprimir_encosto, imprimir_suporte,
          imprimir_apoios_celular,
          imprimir_aro, imprimir_base, imprimir_logo_rio_novo_azul, imprimir_logo_rio_novo_verde,
          imprimir_logo_rio_novo_faixa_verde, imprimir_logo_rio_novo_faixa_amarela,

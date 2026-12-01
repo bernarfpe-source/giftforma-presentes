@@ -39,14 +39,14 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 # ------------------------------------------------------------------ PARAMETROS
 R = model.param("raio_bola", 56.0, min=45, max=75, unit="mm")
 PAREDE = model.param("parede", 3.0, min=2, max=5, unit="mm")
-ANG_APOIO = model.param("inclinacao_celular", 82.0, min=70, max=86, unit="deg")
-CANAL_LARG = model.param("largura_canal", 66.0, min=56, max=96, unit="mm")
-CELULAR_ESP = model.param("encaixe_celular", 13.0, min=9, max=20, unit="mm")
+ANG_APOIO = model.param("inclinacao_celular", 70.0, min=55, max=86, unit="deg")
+CANAL_LARG = model.param("largura_canal", 62.0, min=50, max=100, unit="mm")
+CELULAR_ESP = model.param("encaixe_celular", 12.0, min=9, max=20, unit="mm")
 LOGO_LARG = model.param("largura_logo", 54.0, min=25, max=70, unit="mm")
 FOLGA = model.param("folga_encaixe", 0.2, min=0.1, max=0.4, unit="mm")
 
 ALTURA = 110.0        # altura total (topo do aro)
-BASE_R = 60.0         # raio da base (120 mm)
+BASE_R = 66.0         # raio da base (132 mm: cabe a bandeja na frente da bola)
 BASE_H = 8.0          # espessura da base; a bola assenta em cima
 ZC = BASE_H + 52.0    # centro da bola
 Z_TOPO = ALTURA - 6.0  # corte do topo da bola (o aro tem 6 mm)
@@ -56,18 +56,22 @@ Z_FUNDO_CONE = ZC - 22.0
 PE_R, PE_H = 17.0, 1.5             # "pe" da bola, entra no rebaixo da base
 ENC_ESP = 3.0                      # espessura do encosto (placa verde)
 LABIO = 5.0                        # a borda branca do rebaixo fica 5 mm na frente da placa verde
-CANAL_MEIO = 56.0                  # largura do rebaixo na "cintura" (o rebaixo e mais largo em cima e embaixo)
-SAIA_LARG = 82.0                   # largura embaixo, onde o rebaixo entra na bandeja
+CANAL_MEIO = 54.0                  # largura do rebaixo na "cintura" (o rebaixo e mais largo em cima e embaixo)
+SAIA_LARG = 76.0                   # largura embaixo, onde o rebaixo entra na bandeja
 Z_OMBRO, Z_CINTURA, Z_SAIA = 78.0, 42.0, 32.0
 ENC_TOPO_Z = 100.0                 # topo do encosto
-PE_ENC_L, PE_ENC_H, PE_ENC_X = 12.0, 5.0, 24.0   # pezinhos do encosto (entram na base)
+PE_ENC_L, PE_ENC_H, PE_ENC_X = 12.0, 3.0, 24.0   # pezinhos do encosto (entram no piso da bandeja)
 PISO_Z = 22.0                      # piso da bandeja, onde o celular apoia
+BANDEJA_SOBRA = 4.0                # a frente da bandeja fica so 4 mm para fora da curva da bola
 BANDEJA_W = 50.0                   # meia largura da bandeja
-PONTA_W, PONTA_H = 7.0, 15.0       # pontas levantadas da bandeja (largura, altura acima do piso)
-BLOCO_X0, BLOCO_P, BLOCO_H = 14.0, 7.0, 10.0   # blocos verdes: de x = 14 ate a ponta, 7 de fundo, 10 de altura
+PONTA_W, PONTA_H = 6.0, 6.0       # pontas levantadas da bandeja (largura, altura acima do piso)
+BLOCO_X0, BLOCO_P, BLOCO_H = 14.0, 6.0, 10.0   # blocos verdes: de x = 14 ate a ponta, 7 de fundo, 10 de altura
 FRENTE_ESP = 3.0                   # parede da frente da bandeja
-EMBLEMA_R, EMBLEMA_ESP = 6.5, 2.0
-GOMO = 1.0           # profundidade dos gomos (rebaixo e peca preta); 1 mm = parede minima de 2 fios de 0,4
+EMBLEMA_R, EMBLEMA_ESP = 6.0, 2.0
+EMBLEMA_PINO, EMBLEMA_PINO_H = 1.6, 3.0      # pino atras do emblema (encaixe)
+GOMO = 1.0           # (usado so no teste de onde cabe gomo)
+GOMO_MIN = 1.2       # placa preta do gomo: espessura minima (nos cantos); o fundo do rebaixo e reto
+GOMO_REFORCO = 2.5   # reforco por dentro da bola atras de cada rebaixo de gomo
 LOGO_FOLGA = 0.15                  # folga dos logos nos furos da bola
 LOGO_APOIO = 1.5                   # espessura da plaquinha de tras dos logos
 LOGO_AFINA = -0.08                 # mm por lado (negativo engrossa): a 60 mm o traco do desenho tem
@@ -76,7 +80,7 @@ LOGO_SEPARA = 1.35                 # vao minimo entre partes do logo (letras, fa
 LOGO_SEPARA_RIO = 1.8              # vao entre o rio e o "io" (o rio recua)
 
 LOGOS = [
-    dict(nome="rio_novo", arquivo="../logos/rio-novo.png", largura=LOGO_LARG, azimute=104.0, dz=15.0,
+    dict(nome="rio_novo", arquivo="../logos/rio-novo.png", largura=LOGO_LARG, azimute=110.0, dz=15.0,
          cores={"azul": "#0078C8", "verde": "#2E8B3C", "faixa_verde": "#2E8B3C", "faixa_amarela": "#F2C200"},
          # faixas do mockup por baixo do logo: arcos de um circulo de centro `centro` (mm, em relacao ao
          # centro do logo), raio interno e espessura, de x0 a x1, afinando nas pontas (`ponta` mm)
@@ -85,7 +89,7 @@ LOGOS = [
     # FMF (Federacao Mato-grossense de Futebol): escudo oficial em vetor. As metades verde e azul atravessam
     # a bola como os outros logos; as letras brancas e a estrela amarela sao insertos colados em rebaixos na
     # frente das metades. O "MT" pequeno do escudo fica de fora (tracos de 0,4 mm nao imprimem).
-    dict(nome="fmf", svg="../logos/fmf-escudo.svg", largura=28.0, azimute=-92.0, dz=11.0,
+    dict(nome="fmf", svg="../logos/fmf-escudo.svg", largura=28.0, azimute=-102.0, dz=11.0,
          cores={"verde": "#218218", "azul": "#24216D", "branco": "#F4F4F2", "amarelo": "#F8BC00"},
          insertos=("branco", "amarelo")),
 ]
@@ -116,15 +120,14 @@ def meia_largura_canal(z):
 
 def _tangente_borda():
     """Distancia (do centro, ao longo de N) do plano inclinado que encosta na borda branca do rebaixo:
-    um celular largo apoia ali; um estreito cai no rebaixo e apoia na placa verde, LABIO mm atras."""
+    o celular apoia ali; a placa verde fica LABIO mm atras (dentro da bola)."""
     d = 0.0
     z = BASE_H
     while z <= Z_TOPO:
         x = meia_largura_canal(z)
         q = R ** 2 - x ** 2 - (z - ZC) ** 2
         if q > 0:
-            y = -math.sqrt(q)
-            d = max(d, -y * math.sin(_a) + (z - ZC) * math.cos(_a))
+            d = max(d, math.sqrt(q) * math.sin(_a) + (z - ZC) * math.cos(_a))
         z += 0.5
     return d
 
@@ -231,7 +234,7 @@ def direcoes_pentagonos():
         for s2 in (-1, 1):
             vs += [bd.Vector(0, s1, s2 * phi), bd.Vector(s1, s2 * phi, 0), bd.Vector(s2 * phi, 0, s1)]
     # giro do padrao escolhido para deixar o maximo de gomos a vista, longe dos logos, do canal e da emenda
-    m = ((0.011837, -0.012657, 0.99985), (-0.265324, 0.964037, 0.015345), (-0.964087, -0.265465, 0.008053))
+    m = ((-0.20944, -0.01161, 0.977753), (0.229388, -0.972609, 0.037588), (0.950534, 0.232157, 0.206367))
     return [bd.Vector(*(r[0] * v.X + r[1] * v.Y + r[2] * v.Z for r in m)).normalized() for v in vs]
 
 
@@ -251,6 +254,110 @@ def pentagonos(evitar):
         if not any(_encosta(g, e) for e in evitar):
             gomos.append(g)
     return gomos
+
+
+def gomos_escolhidos():
+    """(direcao do centro, 5 cantos) de cada gomo que cabe na bola (longe dos logos e da emenda)."""
+    vs = direcoes_pentagonos()
+    casca = esfera(R + 1) - esfera(R - GOMO)
+    evitar = _evitar_gomos()
+    saida = []
+    for v in vs:
+        viz = [w for w in vs if 0.4 < v.dot(w) < 0.5]
+        cantos = [(v + (w - v) / 3).normalized() for w in viz]
+        ref = (cantos[0] - v * cantos[0].dot(v)).normalized()
+        perp = v.cross(ref)
+        cantos.sort(key=lambda d: math.atan2(d.dot(perp), d.dot(ref)))
+        perto = bd.Wire.make_polygon([C + d * 2 for d in cantos], close=True)
+        longe = bd.Wire.make_polygon([C + d * (R * 1.3) for d in cantos], close=True)
+        g = bd.Solid.make_loft([perto, longe]) & casca
+        if not any(_encosta(g, e) for e in evitar):
+            saida.append((v, cantos))
+    return saida
+
+
+def _pentagono_plano(v, cantos, mais=0.0):
+    """O pentagono do gomo no plano do fundo reto do rebaixo (perpendicular a v), e a distancia do plano."""
+    d_b = R * min(d.dot(v) for d in cantos) - GOMO_MIN
+    pts = [C + d * (d_b / d.dot(v)) for d in cantos]
+    f = bd.Face(bd.Wire.make_polygon(pts, close=True))
+    return (bd.offset(f, mais) if mais else f), d_b
+
+
+GOMO_PINO_R, GOMO_PINO_H = 2.0, 2.2   # pino atras da placa do gomo (encaixe no furo da bola)
+
+
+def _fora():
+    return abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(FOLGA)
+
+
+def _gomo_inteiro(v, cantos):
+    """O gomo aparece inteiro (nao e cortado pelo rebaixo, pela boca ou pela base): leva pino."""
+    f, d_b = _pentagono_plano(v, cantos)
+    cheio = bd.extrude(f, R + 3 - d_b, dir=v) & esfera(R)
+    corte = cheio & _fora()
+    return corte is not None and corte.volume > 0.97 * cheio.volume
+
+
+def pino_gomo(v, cantos, folga=0.0):
+    """Pino que sai do fundo do rebaixo (faz parte da bola) e entra no furo da placa preta."""
+    _, d_b = _pentagono_plano(v, cantos)
+    base = bd.Plane(origin=C + v * (d_b - 0.5), z_dir=v)
+    return base.location * bd.Cylinder(GOMO_PINO_R + folga, GOMO_PINO_H + 0.5 + folga, align=CIMA)
+
+
+def placa_gomo(v, cantos):
+    """Placa preta de encaixe: fundo reto com furo para o pino da bola, topo na curva da bola."""
+    f, d_b = _pentagono_plano(v, cantos)
+    _, _, r_boca = boca()
+    p = (bd.extrude(f, R + 3 - d_b, dir=v) & esfera(R)) - cilindro(r_boca + 6.0, Z_TOPO - 6.0, Z_TOPO + 10)
+    return p - pino_gomo(v, cantos, FOLGA) if _gomo_inteiro(v, cantos) else p
+
+
+def rebaixo_gomo(v, cantos):
+    f, d_b = _pentagono_plano(v, cantos, FOLGA)
+    return bd.extrude(f, R + 5 - d_b, dir=v)
+
+
+def reforco_gomo(v, cantos):
+    """Material extra por dentro, atras do rebaixo: a parede da bola nao fica fina."""
+    f, d_b = _pentagono_plano(v, cantos, 3.0)
+    r = bd.extrude(bd.Pos(*(-v * GOMO_REFORCO)) * f, GOMO_REFORCO + 4.0, dir=v) & esfera(R - 0.3)
+    r = abaixo(acima(r, BASE_H), Z_TOPO - 6.0)          # nao entra na espiga do aro nem passa da bola
+    return r - cilindro(R + 2, Z_CORTE - RESSALTO_H - 2.5, Z_CORTE + 2.5)
+
+
+COSTURA_L, COSTURA_P = 1.0, 0.7   # costuras da bola: sulcos de 1 mm de largura e 0,7 mm de fundo
+
+
+@memo
+def costuras():
+    """As costuras da bola (as 90 arestas do icosaedro truncado: em volta dos gomos pretos e entre os
+    hexagonos brancos), gravadas na superficie. Longe dos logos."""
+    vs = direcoes_pentagonos()
+    cantos_de = {}
+    arestas = []
+    for i, v in enumerate(vs):
+        viz = [w for w in vs if 0.4 < v.dot(w) < 0.5]
+        cs = [(v + (w - v) / 3).normalized() for w in viz]
+        ref = (cs[0] - v * cs[0].dot(v)).normalized()
+        perp = v.cross(ref)
+        cs.sort(key=lambda d: math.atan2(d.dot(perp), d.dot(ref)))
+        arestas += [(cs[k], cs[(k + 1) % 5]) for k in range(5)]          # contorno do pentagono
+        for w in viz:                                                    # aresta so de hexagonos
+            j = next(k for k, u in enumerate(vs) if (u - w).length < 1e-9)
+            if i < j:
+                arestas.append(((v + (w - v) / 3).normalized(), (w + (v - w) / 3).normalized()))
+    casca = esfera(R + 1) - esfera(R - COSTURA_P)
+    cunhas = []
+    for a, b in arestas:
+        f = bd.Face(bd.Wire.make_polygon([C, C + a * (R * 1.3), C + b * (R * 1.3)], close=True))
+        cunhas.append(bd.extrude(f, COSTURA_L / 2, both=True))
+    sulcos = bd.Compound(cunhas).fuse() & casca
+    for i in range(len(LOGOS)):
+        sulcos = sulcos - no_lugar(i, geometria_logo(i)[3])
+    # na emenda das metades o encaixe por dentro deixaria a parede fina: ali a costura e a propria emenda
+    return sulcos - cilindro(R + 2, Z_CORTE - RESSALTO_H - 1.5, Z_CORTE + 1.0)
 
 
 # ------------------------------------------------------------------ LOGO (vetoriza o PNG por cor)
@@ -428,6 +535,7 @@ def desenho_do_logo(arquivo, largura, faixas=(), faixas_geo=None):
 
 
 INSERTO = 1.6     # espessura minima dos insertos do escudo (letras e estrela), abaixo da superficie
+INSERTO_FOLGA = 0.05   # letras e estrela do escudo entram sob pressao (encaixe, sem cola)
 
 
 def _svg_poligonos(caminho):
@@ -591,7 +699,7 @@ def geometria_logo(i):
                          (bi.max.X ** 2 + max((bi.min.Y + lg["dz"]) ** 2, (bi.max.Y + lg["dz"]) ** 2)))
         z_fundo = math.sqrt(R ** 2 - mais_longe) - INSERTO
         assert z_fundo > d_in + 1.0, (z_fundo, d_in)
-        rebaixo = _une([_ext(bd.offset(f, LOGO_FOLGA), z_fundo, R + 5) for f in todas_ins])
+        rebaixo = _une([_ext(bd.offset(f, INSERTO_FOLGA), z_fundo, R + 5) for f in todas_ins])
         for cor in list(pecas):
             pecas[cor] = pecas[cor] - rebaixo
         for cor in lg["insertos"]:
@@ -664,7 +772,7 @@ def forma_encosto_local(folga=0.0):
     """Placa verde no plano do fundo do rebaixo (z local de 0 a ENC_ESP): o contorno do rebaixo menos a
     folga, topo levemente curvo com cantos arredondados, desce ate a base e tem dois pezinhos."""
     f = folga
-    y_baixo, y_topo = y_local(BASE_H), y_local(ENC_TOPO_Z)
+    y_baixo, y_topo = y_local(PISO_Z - 3.0), y_local(ENC_TOPO_Z)   # a placa nasce no piso da bandeja
     faixa = bd.Pos(0, (y_baixo + y_topo) / 2 - 150) * bd.Rectangle(300, y_topo - y_baixo + 300)
     arco = bd.Pos(0, y_topo - 400) * bd.Circle(400)                    # topo levemente curvo
     placa = (perfil_canal(f - FOLGA) & faixa & arco).faces()[0]
@@ -680,7 +788,7 @@ def forma_encosto_local(folga=0.0):
 def forma_encosto(folga=0.0):
     e = plano_apoio().location * forma_encosto_local(folga)
     # na altura da bola, a placa fica por dentro da superficie (embutida, sem canto saindo para fora)
-    return abaixo(e, Z_SAIA) + (acima(e, Z_SAIA) & esfera(R - 0.6 + folga))
+    return e & esfera(R - 1.0 + folga)                  # a placa fica toda dentro da bola
 
 
 def forma_encosto_local_recortada():
@@ -734,6 +842,7 @@ def _evitar_gomos():
     a parede fina demais atras do gomo)."""
     evitar = [no_lugar(i, geometria_logo(i)[3]) for i in range(len(LOGOS))]
     evitar.append(cilindro(R + 2, Z_CORTE - RESSALTO_H - 1.5, Z_CORTE + 1.5))
+    evitar.append(cilindro(R + 2, Z_TOPO - 10.0, Z_TOPO + 5.0))   # na boca o gomo viraria lasca
     return evitar
 
 
@@ -745,12 +854,17 @@ def corpo_inteiro():
     for i in range(len(LOGOS)):
         bola = bola + acima(no_lugar(i, geometria_logo(i)[2]) & esfera(R - 0.5), Z_CORTE) - canal(FOLGA)
     bola = bola + cilindro(PE_R, BASE_H - PE_H, BASE_H + 0.5) - oco_do_pe()
-    gomos = pentagonos(_evitar_gomos())
-    if gomos:
-        bola = bola - bd.Compound(gomos)
+    gomos = gomos_escolhidos()
+    for v, cantos in gomos:                      # rebaixo de fundo reto para a placa preta de colar
+        bola = bola + reforco_gomo(v, cantos)
+    bola = bola - canal(FOLGA)
+    for v, cantos in gomos:
+        bola = bola - rebaixo_gomo(v, cantos)
+        if _gomo_inteiro(v, cantos):
+            bola = bola + pino_gomo(v, cantos)             # pino de encaixe da placa preta
     for i in range(len(LOGOS)):
         bola = bola - no_lugar(i, geometria_logo(i)[1])
-    return bola
+    return bola - costuras()
 
 
 @model
@@ -772,11 +886,11 @@ def corpo_superior():
 # ------------------------------------------------------------------ GOMOS PRETOS
 @memo
 def gomos_na_bola():
-    """Os pentagonos pretos que preenchem os rebaixos dos gomos, rentes a superficie da bola.
-    Impressao: junto com a metade da bola, em multicor (AMS), ou pintar o rebaixo e dispensar."""
-    gomos = pentagonos(_evitar_gomos())
+    """As placas pretas dos gomos, coladas nos rebaixos (fundo reto, topo rente a bola).
+    Impressao: todas juntas, so em preto, sem troca de filamento."""
     fora = abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(FOLGA)
-    return bd.Compound(gomos) & fora
+    placas = [placa_gomo(v, c) & fora for v, c in gomos_escolhidos()]
+    return bd.Compound([s for p in placas if p is not None for s in p.solids() if s.volume > 1.0])
 
 
 def _gomos(metade, nome):
@@ -800,6 +914,23 @@ def gomos_superior():
     return _gomos(acima, "gomos_superior")
 
 
+def placas_gomos_no_prato():
+    """Cada placa de gomo deitada pelo fundo reto, lado a lado (para imprimir)."""
+    fora = abaixo(acima(esfera(R), BASE_H), Z_TOPO) - canal(FOLGA)
+    deitadas, x = [], 0.0
+    for v, cantos in gomos_escolhidos():
+        p = placa_gomo(v, cantos) & fora
+        if p is None or p.volume < 1.0:
+            continue
+        f, d_b = _pentagono_plano(v, cantos)
+        plano = bd.Plane(origin=C + v * d_b, z_dir=v)
+        p = plano.location.inverse() * p
+        bb = p.bounding_box()
+        deitadas.append(bd.Pos(x - bb.min.X, -bb.center().Y, -bb.min.Z) * p)
+        x += bb.size.X + 4.0
+    return bd.Compound(deitadas)
+
+
 # ------------------------------------------------------------------ SUPORTE (bandeja em U)
 def envoltoria_bola(f):
     """O volume da bola por fora (sem a cavidade), alargado de `f`."""
@@ -809,6 +940,14 @@ def envoltoria_bola(f):
 def y_no_encosto(z, frente=True):
     """y da face da frente (ou de tras) do encosto na altura z."""
     return (plano_apoio().location * bd.Pos(0, y_local(z), ENC_ESP if frente else 0.0)).position.Y
+
+
+def pinos_bandeja(folga=0.0):
+    """Dois pinos retangulares embaixo da bandeja que entram nos dois encaixes da base (sem cola)."""
+    y_bloco, _, y_frente = medidas_suporte()
+    y = (y_frente + y_bloco) / 2 + 4.0
+    return _une([caixa(sx * 28.0 - 5.0 - folga, sx * 28.0 + 5.0 + folga, y - 2.5 - folga, y + 2.5 + folga,
+                       BASE_H - 4.0 - folga, BASE_H + 0.5) for sx in (-1, 1)])
 
 
 def medidas_suporte():
@@ -850,20 +989,15 @@ def suporte():
     y_cel = y_bloco + CELULAR_ESP
     w = BANDEJA_W
     piso = caixa(-w, w, y_frente, y_tras, BASE_H, PISO_Z)
-    # pontas levantadas: curtas, da frente ate o celular (como na referencia)
+    # pontas baixas nas laterais, da frente ate o celular
     pontas = [caixa(s * w - (PONTA_W if s > 0 else 0), s * w + (PONTA_W if s < 0 else 0),
                     y_frente, y_cel + 2.0, BASE_H, PISO_Z + PONTA_H) for s in (-1, 1)]
     s = piso + pontas[0] + pontas[1]
-    s = s & _frente_curva(y_frente)
-    cantos = [e for e in s.edges().filter_by(bd.Axis.Z) if e.center().Y < y_frente + 8 and abs(e.center().X) > w - 1]
-    try:
-        s = bd.fillet(cantos, 5.0)
-    except Exception:
-        pass
-    topo_pontas = [e for e in s.edges().filter_by(bd.Axis.Y) if e.center().Z > PISO_Z + PONTA_H - 0.1]
-    s = bd.fillet(topo_pontas, 3.0)                    # pontas com o topo arredondado
+    s = s & _frente_curva(y_frente)                     # frente curva
+    s = s + pinos_bandeja()
     s = s - envoltoria_bola(FOLGA) - forma_encosto(FOLGA) - bloco_verde(1, FOLGA) - bloco_verde(-1, FOLGA)
     s = s - emblema_plano().location * bd.Cylinder(EMBLEMA_R + FOLGA, 2 * EMBLEMA_ESP)
+    s = s - emblema_plano().location * bd.Cylinder(EMBLEMA_PINO + FOLGA, 2 * EMBLEMA_ESP + 2 * EMBLEMA_PINO_H)
     s = _maior(s)
     s.label = "suporte"
     return s
@@ -881,6 +1015,7 @@ def apoios_celular():
 def emblema_local():
     """Disco branco + desenho de bola em relevo (pentagono do meio e cinco gomos cortados na borda)."""
     disco = bd.Pos(0, 0, -EMBLEMA_ESP) * bd.Cylinder(EMBLEMA_R, EMBLEMA_ESP, align=CIMA)
+    disco = disco + bd.Pos(0, 0, -EMBLEMA_ESP - EMBLEMA_PINO_H) * bd.Cylinder(EMBLEMA_PINO, EMBLEMA_PINO_H + 0.1, align=CIMA)
     pent = bd.RegularPolygon(2.5, 5)
     borda = bd.Circle(EMBLEMA_R - 0.4)
     for k in range(5):
@@ -923,16 +1058,16 @@ def aro():
 def base_centro_y():
     """A base (120 mm) fica um pouco para a frente da bola, para caber a bandeja."""
     _, _, y_frente = medidas_suporte()
-    return min(0.0, y_frente - 2.0 + BASE_R)
+    return min(0.0, y_frente - 5.0 + BASE_R)
 
 
 @model
 def base():
-    """5) Disco verde de 120 mm; rebaixo do pe da bola e os dois encaixes do encosto."""
+    """5) Disco verde de 120 mm; rebaixo do pe da bola e os dois encaixes retangulares da bandeja."""
     b = cilindro(BASE_R, 0, BASE_H, y=base_centro_y())
     b = bd.fillet(b.edges().filter_by(bd.GeomType.CIRCLE).sort_by(bd.Axis.Z)[-1], 3.0)
     b = b - cilindro(PE_R + FOLGA, BASE_H - PE_H - FOLGA, BASE_H + 1)
-    b = _maior(b - forma_encosto(FOLGA))           # os dois encaixes dos pezinhos do encosto
+    b = _maior(b - pinos_bandeja(FOLGA))           # os dois encaixes retangulares (pinos da bandeja)
     b.label = "base"
     return b
 
