@@ -45,9 +45,10 @@ CELULAR_ESP = model.param("encaixe_celular", 12.0, min=9, max=20, unit="mm")
 LOGO_LARG = model.param("largura_logo", 66.0, min=30, max=80, unit="mm")
 FOLGA = model.param("folga_encaixe", 0.2, min=0.1, max=0.4, unit="mm")
 
-ALTURA = 126.0        # altura total (topo do aro)
+BASE_H = 5.0          # espessura da base; a bola assenta em cima (era 8 mm: base mais fina, mais barata)
+DZ = BASE_H - 8.0     # todo o conjunto desce junto com a base (as medidas abaixo eram para base de 8 mm)
+ALTURA = 126.0 + DZ   # altura total (topo do aro)
 BASE_R = 75.0         # raio da base (150 mm)
-BASE_H = 8.0          # espessura da base; a bola assenta em cima
 ZC = BASE_H + 62.0    # centro da bola
 Z_TOPO = ALTURA - 6.0  # corte do topo da bola (o aro tem 6 mm)
 Z_CORTE = ZC - 20.0   # divisao entre as duas metades (abaixo dos logos)
@@ -58,13 +59,13 @@ ENC_ESP = 3.0                      # espessura do encosto (placa verde)
 LABIO = 5.0                        # a borda branca do rebaixo fica 5 mm na frente da placa verde
 CANAL_MEIO = 90.0                  # largura do rebaixo na "cintura" (o rebaixo e mais largo em cima e embaixo)
 SAIA_LARG = 100.0                   # largura embaixo, onde o rebaixo entra na bandeja
-Z_OMBRO, Z_CINTURA, Z_SAIA = 100.0, 70.0, 40.0
+Z_OMBRO, Z_CINTURA, Z_SAIA = 100.0 + DZ, 70.0 + DZ, 40.0 + DZ
 Z_PRAT, PRAT_ESP = 54.0, 4.0        # prateleira do celular presa embaixo da placa verde (topo, espessura)
 PRAT_W, ABA_H, ABA_ESP, VAO_CABO = 26.8, 6.0, 3.0, 20.0   # meia largura, aba acima da prateleira, espessura, vao do cabo
 AVENTAL = 0.0                      # (nao usado)
-ENC_TOPO_Z = 116.0                 # topo do encosto
-PE_ENC_L, PE_ENC_H, PE_ENC_X = 12.0, 5.0, 26.0   # pezinhos do encosto (entram nos 2 encaixes da base)
-PISO_Z = 26.0                      # piso da bandeja, onde o celular apoia
+ENC_TOPO_Z = 116.0 + DZ            # topo do encosto
+PE_ENC_L, PE_ENC_H, PE_ENC_X = 12.0, 3.5, 26.0   # pezinhos do encosto (entram nos 2 encaixes da base)
+PISO_Z = 26.0 + DZ                 # piso da bandeja, onde o celular apoia
 BANDEJA_SOBRA = 3.0                # a frente da bandeja fica so 4 mm para fora da curva da bola
 BANDEJA_W = 50.0                   # meia largura da bandeja
 PONTA_W, PONTA_H = 6.0, 12.0       # pontas levantadas da bandeja (largura, altura acima do piso)
@@ -1094,7 +1095,7 @@ def pinos_bandeja(folga=0.0):
     y_bloco, _, y_frente = medidas_suporte()
     y = (y_frente + y_bloco) / 2 + 4.0
     return _une([caixa(sx * 28.0 - 5.0 - folga, sx * 28.0 + 5.0 + folga, y - 2.5 - folga, y + 2.5 + folga,
-                       BASE_H - 4.0 - folga, BASE_H + 0.5) for sx in (-1, 1)])
+                       BASE_H - 3.0 - folga, BASE_H + 0.5) for sx in (-1, 1)])
 
 
 def medidas_suporte():

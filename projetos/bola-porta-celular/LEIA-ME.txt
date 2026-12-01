@@ -137,3 +137,8 @@ REVISAO 01/12/2026 (logos na bandeja, gomos pela bola toda)  <- VERSAO ATUAL
 - (ajuste) Gomos pretos como bola de futebol classica: pentagonos pretos cercados por hexagonos brancos, em
   toda a volta. 8 placas pretas (as que cruzam a emenda tambem: o anel de encaixe e interrompido atras
   delas). Filete branco de 1,5 mm entre o gomo e a borda do rebaixo do celular. Costuras gravadas.
+
+REVISAO 01/12/2026: base mais fina (custo)
+- Base verde de 5 mm (era 8 mm): todo o conjunto desce 3 mm; altura total 123 mm. Encaixes que entram na
+  base encurtados (pezinhos da placa 3,5 mm, pinos da bandeja 3 mm) para nao furarem o fundo.
+- Base: ~63 g (era ~75 g). Custo estimado por bola: R$ 94,74 -> R$ 92,22.
