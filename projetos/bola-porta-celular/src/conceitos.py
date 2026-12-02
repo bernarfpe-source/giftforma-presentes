@@ -92,7 +92,60 @@ def conceito_c_interno():
     return c
 
 
+# ------------------------------------------------------------------ D) porta-trecos nos gomos brancos
+PT_FACES = ((5, 7, 11), (4, 8, 9))     # os dois hexagonos brancos das laterais, na metade de cima
+PT_FUNDO, PT_PAREDE = 24.0, 2.5        # fundo do bolso (mm para dentro da bola) e parede do copinho
+
+
+def _hexagono(face):
+    vs = b.direcoes_pentagonos()
+    c = (vs[face[0]] + vs[face[1]] + vs[face[2]]).normalized()
+    cantos = []
+    for i in face:
+        for j in face:
+            if i != j:
+                cantos.append((vs[i] + (vs[j] - vs[i]) / 3).normalized())
+    ref = (cantos[0] - c * cantos[0].dot(c)).normalized()
+    perp = c.cross(ref)
+    cantos.sort(key=lambda d: math.atan2(d.dot(perp), d.dot(ref)))
+    return c, [(d - c * d.dot(c)) * b.R for d in cantos]     # centro e cantos (no plano do hexagono)
+
+
+def _tronco(c, lat, k0, d0, k1, d1):
+    w0 = bd.Wire.make_polygon([b.C + c * d0 + u * k0 for u in lat], close=True)
+    w1 = bd.Wire.make_polygon([b.C + c * d1 + u * k1 for u in lat], close=True)
+    return bd.Solid.make_loft([w0, w1])
+
+
+def bolso(face):
+    """(vao, copinho): o vao entra pelo gomo branco; o copinho fecha o vao por dentro da bola."""
+    c, lat = _hexagono(face)
+    vao = _tronco(c, lat, 0.80, b.R + 6, 0.48, b.R - PT_FUNDO)
+    k = PT_PAREDE / b.R
+    copo = _tronco(c, lat, 0.80 + 2 * k, b.R + 6, 0.48 + 2 * k, b.R - PT_FUNDO - PT_PAREDE)
+    return vao, (copo & b.esfera(b.R)) - vao
+
+
+@model
+def conceito_d_porta_trecos():
+    """D) Dois gomos brancos das laterais afundam para dentro da bola: dois bolsinhos (clips, borracha, pen drive)."""
+    partes = []
+    for nome, m in b.PECAS:
+        s = m().shape
+        if nome in ("corpo_superior", "corpo_inferior"):
+            for f in PT_FACES:
+                vao, copo = bolso(f)
+                s = s - vao + copo
+                s = s - vao
+        s.label, s.color = nome, b.CORES.get(nome, s.color)
+        partes.append(s)
+    c = bd.Compound(children=partes)
+    c.label = "conceito_d_porta_trecos"
+    return c
+
+
 if __name__ == "__main__":
     conceito_a_gavetas()
     conceito_b_potinhos()
     conceito_c_interno()
+    conceito_d_porta_trecos()
