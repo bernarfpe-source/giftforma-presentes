@@ -186,13 +186,16 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   var zap=function(msg){return 'https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg);};
   $('zapTopo').href=$('zapFixo').href=zap('Olá! Vi a página de presentes da GiftForma e quero saber mais.');
   var PECAS={};
+  // Peças cujo preço do painel é inicial (varia com o pedido): mostram "a partir de". Só o id; o valor continua vindo do painel.
+  var A_PARTIR_DE={63:true}; // 63 = Boneco Xavantinho
 
   function card(p){
     PECAS[p.id]=p;
     var foto=p.foto_mini||p.foto_url;
     var img=foto?'<button type="button" class="foto" data-zoom="'+p.id+'" aria-label="Ampliar a foto de '+esc(p.nome)+'"><img src="'+esc(foto)+'" alt="'+esc(p.nome)+'" loading="lazy"><span class="lupa" aria-hidden="true">🔍</span></button>':'<div class="foto vazia" aria-hidden="true">🎁</div>';
-    var msg='Olá! Quero o presente "'+p.nome+'" ('+brl(p.preco)+')'+(p.data?' para '+p.data:'')+'. Pode me ajudar?';
-    return '<article class="card">'+img+'<div class="corpo"><h3>'+esc(p.nome)+'</h3><div class="preco">'+brl(p.preco)+' <small>a peça</small></div>'+
+    var inicial=A_PARTIR_DE[p.id]===true;
+    var msg='Olá! Quero o presente "'+p.nome+'" ('+(inicial?'a partir de ':'')+brl(p.preco)+')'+(p.data?' para '+p.data:'')+'. Pode me ajudar?';
+    return '<article class="card">'+img+'<div class="corpo"><h3>'+esc(p.nome)+'</h3><div class="preco">'+(inicial?'<small>a partir de</small> '+brl(p.preco):brl(p.preco)+' <small>a peça</small>')+'</div>'+
       '<a class="btn btn-zap" href="'+zap(msg)+'" target="_blank" rel="noopener">Quero este</a></div></article>';
   }
 
