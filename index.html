@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Presentes em 3D para cada data | GiftForma</title>
-<meta name="description" content="Presentes impressos em 3D para cada data especial: Natal, Dia das Mães, Dia dos Pais, Dia das Crianças e mais. Peças personalizadas, feitas no Brasil. Brindes para empresas em giftforma.com.br.">
+<meta name="description" content="Presentes impressos em 3D para cada data especial: Dia das Mães, Dia dos Pais, Dia das Crianças e mais. Peças personalizadas, feitas no Brasil. Brindes para empresas em giftforma.com.br.">
 <link rel="canonical" href="https://presentes.giftforma.com.br/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://presentes.giftforma.com.br/">
 <meta property="og:title" content="Presentes em 3D para cada data | GiftForma">
-<meta property="og:description" content="Natal, Dia das Mães, Dia dos Pais e mais: presentes impressos em 3D, personalizados.">
-<meta property="og:image" content="https://presentes.giftforma.com.br/assets/og-natal.jpg">
+<meta property="og:description" content="Dia das Mães, Dia dos Pais, Dia das Crianças e mais: presentes impressos em 3D, personalizados.">
+<meta property="og:image" content="https://presentes.giftforma.com.br/assets/og-presentes.jpg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,7 +119,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div class="wrap">
     <a class="logo" href="./" aria-label="GiftForma presentes"><img class="claro" src="assets/logo.png" alt="GiftForma" width="116" height="34"><img class="escuro" src="assets/logo-dark.png" alt="" width="116" height="34"></a>
     <nav aria-label="Seções">
-      <a href="#datas">Datas comemorativas</a>
+      <a href="#datas" id="navDatas" hidden>Datas comemorativas</a>
       <a href="#ano-todo">Para o ano todo</a>
       <a href="https://giftforma.com.br">Brindes para empresas</a>
     </nav>
@@ -132,7 +132,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     <div class="wrap">
       <div class="sobre">Presentes GiftForma</div>
       <h1>Presentes em 3D para cada data especial.</h1>
-      <p class="lead">Peças impressas em 3D aqui no Brasil, com acabamento à mão e personalização com nome ou dedicatória. Escolha a data, escolha a peça e fale com a gente pelo WhatsApp.</p>
+      <p class="lead">Peças impressas em 3D aqui no Brasil, com acabamento à mão e personalização com nome ou dedicatória. <span id="leadEscolha">Escolha a peça</span> e fale com a gente pelo WhatsApp.</p>
       <div id="proxima"></div>
       <nav class="chips" id="chips" aria-label="Datas comemorativas"></nav>
     </div>
@@ -189,6 +189,10 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   // Peças cujo preço do painel é inicial (varia com o pedido): mostram "a partir de". Só o id; o valor continua vindo do painel.
   var A_PARTIR_DE={63:true}; // 63 = Boneco Xavantinho
 
+  // Datas fora da vitrine: a seção, o kit e as peças da data somem da página, sem mexer no painel.
+  // Para o Natal voltar no fim do ano: apague natal:true (deixe {}) e publique.
+  var DATAS_OCULTAS={natal:true};
+
   function card(p){
     PECAS[p.id]=p;
     var foto=p.foto_mini||p.foto_url;
@@ -200,7 +204,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   }
 
   function render(d){
-    var produtos=d.produtos||[], datas=d.datas||[], kits=d.kits||[];
+    var visivel=function(nome){return DATAS_OCULTAS[slug(nome)]!==true;};
+    var produtos=(d.produtos||[]).filter(function(p){return visivel(p.data);}), datas=(d.datas||[]).filter(function(dt){return visivel(dt.nome);}), kits=d.kits||[];
     if(!produtos.length){mostrarEstado('A vitrine de presentes está sendo preparada. Fale com a gente pelo WhatsApp e avisamos quando as peças estiverem prontas.');return;}
     // ordem: a partir do mês atual (a próxima data fica primeiro), datas sem mês no fim
     var mesHoje=new Date().getMonth()+1;
@@ -220,6 +225,9 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
         (dt.mes?'<p>Presentes para '+MESES[dt.mes]+'</p>':'')+'</div>'+kit+'</div><div class="grade">'+lista.map(card).join('')+'</div></section>';
     });
     $('datas').innerHTML=html;
+    // menu e texto só falam em escolher a data quando há alguma data na página
+    $('navDatas').hidden=!html;
+    if(html)$('leadEscolha').textContent='Escolha a data, escolha a peça';
     var sem=produtos.filter(function(p){return !p.data;});
     if(sem.length){
       chips+='<a class="chip" href="#ano-todo">✨ Para o ano todo</a>';
