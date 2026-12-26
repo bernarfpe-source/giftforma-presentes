@@ -1,3 +1,10 @@
+PAGINA OCULTA DESDE DEZ/2026 (o site ficou so com brindes)
+- Quem abre presentes.giftforma.com.br vai para https://giftforma.com.br (index.html e 404.html so redirecionam).
+- Nada foi apagado: a pagina completa esta no ramo pagina-presentes-guardada, e as fotos continuam em assets/.
+- PARA TRAZER DE VOLTA: copie o index.html do ramo pagina-presentes-guardada para o main, apague o 404.html
+  e publique. Depois, se quiser, recoloque o link no rodape do giftforma.com.br.
+- O texto abaixo explica como a pagina guardada funciona.
+
 PAGINA DE PRESENTES  ->  presentes.giftforma.com.br
 
 - index.html e a pagina. Ela le tudo do painel (GET https://giftforma-api.onrender.com/publico/presentes):
